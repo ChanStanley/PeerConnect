@@ -11,10 +11,11 @@
 /*  Layout: sessions on the left, cards on the right  */
 .pf-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; margin-top: 16px; align-items: start; }
 .pf-side { display: grid; gap: 16px; }
+.pf-main { display: grid; gap: 16px; }
 
 /*  Cards  */
 .pf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-.pf-card h2 { font-size: 14px; font-weight: 700; }
+.pf-card h2 { font-size: 17px; font-weight: 400; }
 .pf-head { display: flex; align-items: center; justify-content: space-between; }
 .pf-link { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; }
 .pf-link:hover { text-decoration: underline; }

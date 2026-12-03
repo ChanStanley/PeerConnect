@@ -1,0 +1,34 @@
+/* ===== Account settings page ===== */
+.st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.st-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.st-card h2 { font-size: 22px; margin-bottom: 4px; }
+.st-note { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.st-form { display: grid; gap: 10px; }
+.st-label { font-size: 13px; font-weight: 700; }
+
+/* Small button (the global .btn is full-width) */
+.st-btn {
+  justify-self: start;
+  margin-top: 6px;
+  background: var(--primary);
+  color: #fff;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.st-btn:hover:not(:disabled) { background: var(--primary-hover); }
+.st-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Success / error messages */
+.st-msg { font-size: 13px; padding: 10px 12px; border-radius: 8px; }
+.st-msg.ok { background: var(--primary-soft); color: var(--primary); }
+.st-msg.error { background: #fdecea; color: #a8362e; }
+
+@media (max-width: 900px) { .st { grid-template-columns: 1fr; } }

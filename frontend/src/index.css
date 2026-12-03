@@ -1,20 +1,52 @@
+/*loading fonts from google fonts*/
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=DM+Serif+Display&display=swap');
+
+/* THEME: all the colors and fonts live here*/
 :root {
-  --navy: #10162b;
-  --navy-raised: #1b2240;
-  --ink: #12172e;
-  --muted: #6b7185;
-  --line: #e4e6f0;
-  --bg: #f4f5fa;
-  --card: #ffffff;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-soft: #eef0ff;
-  --primary-line: #c9ceff;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(16, 22, 43, 0.06), 0 8px 24px rgba(16, 22, 43, 0.06);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /*sidebar colors*/
+  --navy: #3a2a20;          /* sidebar background (and dark text/fills) */
+  --navy-raised: #5a4132;   /* sidebar hover / active item */
+  --side-ink: #eadfd0;      /* sidebar text */
+  --side-muted: #b9a48f;    /* small sidebar labels */
+  --side-line: #573f30;     /* divider above the user block */
+  
+  /*page*/
+  --ink: #2b2a22;           /* main text */
+  --muted: #6b685b;         /* secondary text */
+  --line: #dcd0bb;          /* borders */
+  --bg: #f4efe6;            /* page background */
+  --card: #fffbf3;          /* cards and inputs */
+
+  /* Buttons and highlights */
+  --primary: #3f6b4a;
+  --primary-hover: #345a3e;
+  --primary-soft: #e6efe5;
+  --primary-line: #bcd2bd;
+  --gold: #d9b27c;          /* single accent: logo, avatar, key button */
+  --accent: #8a5a3c;
+
+  /* Shape and depth */
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(58, 42, 32, 0.08), 0 8px 24px rgba(58, 42, 32, 0.07);
+
+  /* Fonts */
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+
+  font-family: var(--sans);
   color: var(--ink);
+
 }
+
+/* ----- Alternate palettes (swap these into :root above) -----
+   A (nafisa's green):  --navy:#203a34; --navy-raised:#365d4a; --side-ink:#e0e9de; --side-muted:#a9bfae; --side-line:#426653;
+                          --bg:#f0eee7; --card:#fffaf3; --line:#d9cbb6; --ink:#20382f; --primary:#28523f; --primary-hover:#3a7154;
+                          --primary-soft:#e0e9db; --primary-line:#b7ccb8;
+   B (navy/indigo/cream): --navy:#1b2140; --navy-raised:#2e3770; --side-ink:#d6dcf2; --side-muted:#8f99c4; --side-line:#2f386b;
+                          --bg:#f5f1e8; --card:#fffdf8; --line:#ddd5c4; --ink:#1d2140; --primary:#4a47c9; --primary-hover:#3d3aaf;
+                          --primary-soft:#ecebfb; --primary-line:#c9c8f2; --gold:#e6b655;
+*/
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -25,6 +57,7 @@ body {
 }
 
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight:400; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--primary); text-decoration: none; font-weight: 600; }
@@ -45,11 +78,11 @@ a:hover { text-decoration: underline; }
   height: 40px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   font-size: 13px;
   font-weight: 600;
 }
-.btn:hover { background: #f8f9fd; }
+.btn:hover { background: var(--primary-soft); }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-hover); }
 
@@ -58,8 +91,8 @@ a:hover { text-decoration: underline; }
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   padding: 0 12px;
   font-size: 13px;
 }
-.input::placeholder { color: #9aa0b4; }
+.input::placeholder { color: #a39c8b; }

@@ -6,7 +6,7 @@ import './MatchProfile.css'
 
 //  Constants 
 // Avatar colors, picked by user_id (same palette as the Matches page)
-const AVATAR_COLORS = ['#8b5cf6', '#06b6d4', '#10b981', '#f87171', '#f59e0b', '#3b82f6']
+const AVATAR_COLORS = ['#3f6b4a', '#8a5a3c', '#b5703f', '#6b7f5a', '#a0524a', '#5e6b73']
 
 //  Helpers 
 // Turns "Amaya Mangual" into "AM" for the avatar circle

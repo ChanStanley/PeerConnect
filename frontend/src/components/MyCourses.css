@@ -1,0 +1,48 @@
+/* ===== My courses card ===== */
+.mc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.mc h2 { font-size: 17px; margin-bottom: 4px; }
+.mc-note { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+.mc-form { display: flex; gap: 10px; }
+.mc-add {
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #fff;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mc-add:hover { background: var(--primary-hover); }
+.mc-error { color: #a8362e; font-size: 13px; margin-top: 8px; }
+
+.mc-list { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-line);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 7px 8px 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mc-list button {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 6px;
+  border-radius: 50%;
+}
+.mc-list button:hover { background: var(--primary-line); }
+.mc-empty { color: var(--muted); font-size: 13px; margin-top: 14px; }

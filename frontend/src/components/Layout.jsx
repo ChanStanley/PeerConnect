@@ -1,4 +1,6 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+//SHARED APP LAYOUT: universal sidebar + page content
+
+import { Link, NavLink, useNavigate, useOutletContext } from 'react-router-dom'
 import { clearToken } from '../api/client.js'
 import Logo from './Logo.jsx'
 import './Layout.css'
@@ -7,14 +9,21 @@ const NAV = [
     { to: '/matches', label: 'Matches' },
     { to: '/groups', label: 'Groups'},
     { to: '/schedule', label: 'Schedule'},
-    { to: '/flashcards', label: 'Flashcards'},
+    { to: '/flashcards', label: 'Study Tools'},
     { to: '/profile', label: 'Profile'},
     
 ]
 
 export default function Layout({ title, description, children }) 
 {
-    const navigate = useNavigate();
+    const navigate = useNavigate()
+
+    // Logged in user
+    const ctx = useOutletContext()
+    const fullName = ctx?.user?.full_name || ''
+    const firstName = fullName.split(' ')[0] || 'Account'
+    const initial = (fullName || firstName).charAt(0).toUpperCase()
+
 
     const handleLogout = () => {
         clearToken();
@@ -22,27 +31,50 @@ export default function Layout({ title, description, children })
     };
 
     return (
-        <div>
-            <header className = "shell-nav">
-                <Logo />
-                <nav aria-label = "Main">
-                    {NAV.map((item) => (
-                        <NavLink key = {item.to} to ={item.to} className = {({ isActive }) => (isActive ? 'active' : '')}>
+        <div className = "shell">
+
+            {/*SIDEBAR*/}
+            <aside className = "shell-side">
+                <Link to= "/matches" className="shell-brand">
+                    <Logo />
+                    {/* <span>p.</span> peerconnect  */}
+                </Link>
+
+                <div className = "shell-label">Workspace</div>
+                <nav aria-label="Main" className="shell-nav">
+                    {NAV.map((item, i) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) => (isActive ? 'active' : '')}
+                        >
+                            <i>{String(i + 1).padStart(2, '0')}</i>
                             {item.label}
                         </NavLink>
                     ))}
-
-                    <button onClick={handleLogout}>
-                        Logout
-                    </button>
                 </nav>
-            </header>
+
+                {/* ----- User + logout pinned to the bottom ----- */}
+                <div className="shell-user">
+                    <Link to="/settings" className="shell-avatar" title="Account settings">{initial}</Link>
+                    <div className="shell-user-text">
+                        <Link to="/settings" className="shell-name">{firstName}</Link>
+                        <button onClick={handleLogout}>Log out</button>
+                    </div>
+                </div>
+            </aside>
+
+
+
+            {/*PAGE CONTENT*/}
 
             <main className = "shell-main">
-                <h1> {title} </h1>
-                <p className = "shell-desc"> {description} </p>
-                {/* Show the page content if given, otherwise the placeholder */}
-                {children ?? <div className = "shell-todo"> TODO: implement this page</div>}
+                <div className = "shell-inner">
+                    <h1> {title} </h1>
+                    <p className = "shell-desc"> {description} </p>
+                    {/* Show the page content if given, otherwise the placeholder */}
+                    {children ?? <div className = "shell-todo"> TODO: implement this page</div>}
+                </div>
             </main>
         </div>
     )
