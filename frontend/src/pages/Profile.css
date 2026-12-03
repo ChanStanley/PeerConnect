@@ -1,0 +1,49 @@
+/*  Top row  */
+.pf-top { display: flex; justify-content: flex-end; margin-top: 4px; }
+.btn.pf-find { width: auto; height: 36px; padding: 0 16px; font-size: 12px; }
+
+/*  Stat tiles  */
+.pf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.pf-stat { display: grid; gap: 2px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.pf-stat strong { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.pf-stat span { font-size: 12px; color: var(--muted); }
+
+/*  Layout: sessions on the left, cards on the right  */
+.pf-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; margin-top: 16px; align-items: start; }
+.pf-side { display: grid; gap: 16px; }
+
+/*  Cards  */
+.pf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.pf-card h2 { font-size: 14px; font-weight: 700; }
+.pf-head { display: flex; align-items: center; justify-content: space-between; }
+.pf-link { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; }
+.pf-link:hover { text-decoration: underline; }
+.pf-strong { margin-top: 10px; font-size: 14px; font-weight: 700; }
+.pf-muted { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.pf-empty { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.btn.pf-view { margin-top: 14px; height: 36px; font-size: 12px; }
+
+/*  Session rows  */
+.pf-sessions { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.pf-session { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.pf-time {
+  flex: none;
+  min-width: 74px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.pf-session strong { font-size: 14px; }
+.pf-session p { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+/*  Small screens  */
+@media (max-width: 900px) {
+  .pf-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .pf-stats { grid-template-columns: 1fr; }
+}

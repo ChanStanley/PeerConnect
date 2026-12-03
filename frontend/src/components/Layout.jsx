@@ -12,7 +12,7 @@ const NAV = [
     
 ]
 
-export default function Layout({ title, description }) 
+export default function Layout({ title, description, children }) 
 {
     const navigate = useNavigate();
 
@@ -40,8 +40,9 @@ export default function Layout({ title, description })
 
             <main className = "shell-main">
                 <h1> {title} </h1>
-                <p className = "shell-description"> {description} </p>
-                <div className = "shell-todo"> TODO: implement this page</div>
+                <p className = "shell-desc"> {description} </p>
+                {/* Show the page content if given, otherwise the placeholder */}
+                {children ?? <div className = "shell-todo"> TODO: implement this page</div>}
             </main>
         </div>
     )

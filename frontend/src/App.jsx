@@ -13,6 +13,7 @@ import Schedule from "./pages/Schedule.jsx";
 import Flashcards from "./pages/Flashcards.jsx";
 import Profile from "./pages/Profile.jsx";
 import Status from "./pages/Status.jsx";
+import MatchProfile from "./pages/MatchProfile.jsx";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
         {/* Logged in AND onboarding is finished */}
         <Route element={<RequireOnboarding/>}>
           <Route path="/matches" element={<Matches />} />
+          <Route path="/matches/:userId" element={<MatchProfile />} />
           <Route path="/groups" element={<Groups />} />
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/flashcards" element={<Flashcards />} />
