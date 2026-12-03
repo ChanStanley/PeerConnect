@@ -27,9 +27,8 @@
 
 .sc-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
 .sc-chip.available { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary); }
-.sc-chip.study { background: #e3f5ea; border-color: #b6e2c8; color: #1d6b3f; }
-.sc-chip.class { background: #efe8fb; border-color: #d9c9f3; color: #5b3a9d; }
-
+.sc-chip.study { background: #f8ecd2; border-color: #e6cf9b; color: #8a6516; }
+.sc-chip.class { background: #f1e4d3; border-color: #d9bf9e; color: #7a4a2c; }
 /*  Calendar + side column  */
 .sc-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; margin-top: 16px; align-items: start; }
 
@@ -58,7 +57,7 @@
     var(--line) 44px
   );
 }
-.sc-col.today { background-color: rgba(79, 70, 229, 0.04); }
+.sc-col.today { background-color: rgba(63, 107, 74, 0.06); }
 
 /*  Event blocks  */
 .sc-event {
@@ -75,8 +74,8 @@
 .sc-event strong { display: block; padding-right: 14px; font-weight: 600; }
 .sc-event small { font-size: 10px; opacity: 0.8; }
 .sc-event.available { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-.sc-event.study { background: #e3f5ea; border-color: #7bc99a; color: #1d6b3f; }
-.sc-event.class { background: #efe8fb; border-color: #cdb9f0; color: #5b3a9d; }
+.sc-event.study { background: #f8ecd2; border-color: #e0bf7a; color: #8a6516; }
+.sc-event.class { background: #f1e4d3; border-color: #cfa97c; color: #7a4a2c; }
 .sc-del { position: absolute; top: 2px; right: 4px; border: 0; background: none; font-size: 14px; line-height: 1; color: inherit; opacity: 0.6; cursor: pointer; }
 .sc-del:hover { opacity: 1; }
 
@@ -95,7 +94,7 @@
 .sc-list strong { font-size: 13px; }
 
 /*  Add-event pop-up  */
-.sc-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(15, 22, 48, 0.5); }
+.sc-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(43, 30, 22, 0.5); }
 .sc-modal { width: 100%; max-width: 420px; display: grid; gap: 14px; padding: 24px; background: var(--card); border-radius: var(--radius); }
 .sc-modal h2 { font-size: 16px; font-weight: 700; }
 .sc-field { display: grid; gap: 6px; }

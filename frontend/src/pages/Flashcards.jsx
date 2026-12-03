@@ -344,7 +344,7 @@ export default function Flashcards() {
   );
 
   return (
-    <Layout title="Flashcards" >
+    <Layout title="Study Tools" >
       <div></div>
       <div className="fc">
 

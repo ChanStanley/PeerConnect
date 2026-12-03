@@ -5,6 +5,7 @@ import Layout from '../components/Layout.jsx'
 import { apiFetch } from '../api/client.js'
 import { dayLabel, formatTime, getUpcoming, loadEvents } from '../utils/calendarEvents.js'
 import './Profile.css'
+import MyCourses from '../components/MyCourses.jsx'
 
 //  Constants 
 // TODO: replace with the user's real course id (same temporary value as Matches)
@@ -68,6 +69,7 @@ export default function Profile()
 
       <div className="pf-layout">
         {/* ----- Left: upcoming study sessions ----- */}
+        <div className="pf-main">
         <section className="pf-card">
           <div className="pf-head">
             <h2>Upcoming study sessions</h2>
@@ -90,6 +92,9 @@ export default function Profile()
             <p className="pf-empty">No study sessions yet. Add one on your calendar.</p>
           )}
         </section>
+        {/*MY COURSES COMPONENT*/}
+        <MyCourses userId={user.id} />
+        </div>
 
         {/* ----- Right: suggested next + account ----- */}
         <aside className="pf-side">

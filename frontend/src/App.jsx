@@ -14,6 +14,7 @@ import Flashcards from "./pages/Flashcards.jsx";
 import Profile from "./pages/Profile.jsx";
 import Status from "./pages/Status.jsx";
 import MatchProfile from "./pages/MatchProfile.jsx";
+import Settings from "./pages/Settings.jsx";
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/flashcards" element={<Flashcards />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>
 
