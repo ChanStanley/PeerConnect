@@ -26,6 +26,11 @@
 .st-btn:hover:not(:disabled) { background: var(--primary-hover); }
 .st-btn:disabled { opacity: .45; cursor: not-allowed; }
 
+.st-danger { border-color: #f4b4ae; }
+.st-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+.st-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+.st-btn-ghost { background: transparent; color: inherit; border: 1px solid currentColor; }
+
 /* Success / error messages */
 .st-msg { font-size: 13px; padding: 10px 12px; border-radius: 8px; }
 .st-msg.ok { background: var(--primary-soft); color: var(--primary); }

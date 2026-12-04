@@ -7,12 +7,14 @@ from google.auth.transport import requests as google_requests # make it less amb
 from google.oauth2 import id_token
 import asyncio
 import logging # this is for debugging, maybe get rid later
+import time
 
+from app.accounts import delete_user_account
 from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserOut, GoogleLogin, AccountUpdate, PasswordChange
+from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserOut, GoogleLogin, AccountUpdate, PasswordChange, DeleteAccount
 from app.security import create_access_token, hash_password, verify_password, DUMMY_HASH
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -160,3 +162,30 @@ async def change_password(
 
     minutes = REMEMBER_ME_MINUTES if data.remember else None
     return TokenResponse(access_token=create_access_token(current_user.id, current_user.token_version, minutes))
+
+@router.post("/delete-account", status_code=204)
+async def delete_account(
+    data: DeleteAccount,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.hashed_password is not None:
+        # password account
+        if not data.password:
+            raise HTTPException(status_code=400, detail="Enter your password to delete your account")
+        await _check_password(current_user, data.password)
+    else:
+        # Google-only account: no password, so reconfirm with a fresh Google sign-in
+        if not data.credential:
+            raise HTTPException(status_code=400, detail="Confirm with Google to delete your account")
+        try:
+            claims = await asyncio.to_thread(_verify_google_token, data.credential)
+        except (ValueError, GoogleAuthError) as exc:
+            logger.warning("Google confrimation rejected: %s", exc)
+            raise HTTPException(status_code=400, detail="Google confirmation failed. Please try again")
+        same_account = claims.get("sub") == current_user.google_sub
+        fresh = time.time() - claims.get("iat", 0) < 300 # signed in within the last 5 minutes
+        if not (same_account and fresh):
+            raise HTTPException(status_code=400, detail="Google confirmation failed. Please try again")
+
+    await delete_user_account(db, current_user.id)

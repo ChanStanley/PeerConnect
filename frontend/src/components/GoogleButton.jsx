@@ -6,7 +6,7 @@ import { apiFetch, saveToken } from '../api/client.js'
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 // "Continue with Google" The same backend endpoint handles logging in and signing up
-export default function GoogleButton({ remember = true, text = 'continue_with', errorClassName = 'error' }) {
+export default function GoogleButton({ remember = true, text = 'continue_with', errorClassName = 'error', onCredential }) {
     const navigate = useNavigate()
     const box = useRef(null)
     const [width, setWidth] = useState(320)
@@ -22,6 +22,11 @@ export default function GoogleButton({ remember = true, text = 'continue_with', 
     if (!CLIENT_ID) {return null}
 
     async function handleSuccess(response) {
+        // re-confirmation mode: give the fresh Google token to the caller instead of logging in
+        if (onCredential) {
+            onCredential(response.credential)
+            return
+        }
         setError('')
         setBusy(true)
         try {

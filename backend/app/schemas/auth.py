@@ -15,6 +15,7 @@ class UserOut(BaseModel):
     email: EmailStr
     full_name: str
     onboarding_completed: bool
+    has_password: bool
 
     model_config = {"from_attributes": True}
 
@@ -28,6 +29,10 @@ class AccountUpdate(BaseModel):
     full_name: str = Field(min_length=1, max_length=100)
     email: EmailStr
     current_password: str | None = None # only needed when the email changes
+
+class DeleteAccount(BaseModel):
+    password: str | None = None # for accounts that have a password
+    credential: str | None = None # a fresh Google ID token, for Google-only accounts
 
 class PasswordChange(BaseModel):
     current_password: str

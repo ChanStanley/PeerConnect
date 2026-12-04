@@ -4,9 +4,11 @@
 //   PATCH /auth/me               body: { full_name, email }
 //   POST  /auth/change-password  body: { current_password, new_password }
 import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
-import { apiFetch, saveToken, isRemembered } from '../api/client.js'
+import GoogleButton from '../components/GoogleButton.jsx'
+import { apiFetch, saveToken, isRemembered, clearToken } from '../api/client.js'
+import { clearDraft } from '../utils/onboardingDraft.js'
 import './Settings.css'
 
 // ----- Turns an API error into a message a person can read -----
@@ -20,6 +22,7 @@ function friendlyError(err) {
 
 export default function Settings() {
   const { user } = useOutletContext()
+  const navigate = useNavigate()
 
   // ----- Account info form -----
   const [fullName, setFullName] = useState(user.full_name || '')
@@ -37,6 +40,27 @@ export default function Settings() {
   const [confirm, setConfirm] = useState('')
   const [pwMsg, setPwMsg] = useState(null)
   const [savingPw, setSavingPw] = useState(false)
+
+  // ----- Delete account -----
+  const [confirming, setConfirming] = useState(false)
+  const [delText, setDelText] = useState('')
+  const [delPassword, setDelPassword] = useState('')
+  const [delMsg, setDelMsg] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+
+  async function deleteAccount(body) {
+    setDelMsg(null)
+    setDeleting(true)
+    try {
+      await apiFetch('/auth/delete-account', { method: 'POST', auth: true, body })
+      clearToken()
+      clearDraft(user.id)
+      navigate('/login', { replace: true })
+    } catch (err) {
+      setDelMsg({ type: 'error', text: friendlyError(err) })
+      setDeleting(false)
+    }
+  }
 
   // ----- Save name + email -----
   async function saveInfo(e) {
@@ -131,27 +155,76 @@ export default function Settings() {
         </section>
 
         {/* ----- Password ----- */}
-        <section className="st-card">
-          <h2>Password</h2>
-          <p className="st-note">Choose a new password of at least 8 characters.</p>
-          <form onSubmit={savePassword} className="st-form">
-            <label className="st-label" htmlFor="st-cur">Current password</label>
-            <input id="st-cur" type="password" className="input" autoComplete="current-password"
-              value={current} onChange={e => setCurrent(e.target.value)} />
+        {user.has_password && (
+          <section className="st-card">
+            <h2>Password</h2>
+            <p className="st-note">Choose a new password of at least 8 characters.</p>
+            <form onSubmit={savePassword} className="st-form">
+              <label className="st-label" htmlFor="st-cur">Current password</label>
+              <input id="st-cur" type="password" className="input" autoComplete="current-password"
+                value={current} onChange={e => setCurrent(e.target.value)} />
 
-            <label className="st-label" htmlFor="st-new">New password</label>
-            <input id="st-new" type="password" className="input" autoComplete="new-password"
-              value={next} onChange={e => setNext(e.target.value)} />
+              <label className="st-label" htmlFor="st-new">New password</label>
+              <input id="st-new" type="password" className="input" autoComplete="new-password"
+                value={next} onChange={e => setNext(e.target.value)} />
 
-            <label className="st-label" htmlFor="st-conf">Confirm new password</label>
-            <input id="st-conf" type="password" className="input" autoComplete="new-password"
-              value={confirm} onChange={e => setConfirm(e.target.value)} />
+              <label className="st-label" htmlFor="st-conf">Confirm new password</label>
+              <input id="st-conf" type="password" className="input" autoComplete="new-password"
+                value={confirm} onChange={e => setConfirm(e.target.value)} />
 
-            {pwMsg && <p className={`st-msg ${pwMsg.type}`}>{pwMsg.text}</p>}
-            <button className="st-btn" disabled={savingPw || !current || !next || !confirm}>
-              {savingPw ? 'Updating…' : 'Update password'}
+              {pwMsg && <p className={`st-msg ${pwMsg.type}`}>{pwMsg.text}</p>}
+              <button className="st-btn" disabled={savingPw || !current || !next || !confirm}>
+                {savingPw ? 'Updating…' : 'Update password'}
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* ----- Delete Account ----- */}
+        <section className="st-card st-danger">
+          <h2>Delete account</h2>
+          <p className="st-note">
+            This permanently deletes your profile, courses, availability, group membership and messages. It cannot be undone.
+          </p>
+
+          {!confirming ? (
+            <button type="button" className="st-btn st-btn-danger" onClick={() => setConfirming(true)}>
+              Delete my account
             </button>
-          </form>
+          ) : (
+            <div className="st-form">
+              <label className="st-label" htmlFor="st-del-text">Type DELETE to confirm</label>
+              <input id="st-del-text" className="input" autoComplete="off"
+                value={delText} onChange={e => setDelText(e.target.value)} />
+
+                {user.has_password ? (
+                  <>
+                    <label className="st-label" htmlFor="st-del-pw">Your password</label>
+                    <input id="st-del-pw" type="password" className="input" autoComplete="current-password"
+                      value={delPassword} onChange={e => setDelPassword(e.target.value)} />
+                      {delMsg && <p className={`st-msg ${delMsg.type}`}>{delMsg.text}</p>}
+                      <button type="button" className="st-btn st-btn-danger"
+                        disabled={deleting || delText !== 'DELETE' || !delPassword}
+                        onClick={() => deleteAccount({  password: delPassword })}>
+                          {deleting ? 'Deleting...' : 'Permanently delete my account'}
+                        </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="st-note">Your account uses Google, so confirm with Google to finish</p>
+                    {delText === 'DELETE' && !deleting && (
+                      <GoogleButton text="continue_with" errorClassName="st-msg error"
+                        onCredential={(credential) => deleteAccount({ credential })} />
+                    )}
+                    {delMsg && <p className={`st-msg ${delMsg.type}`}>{delMsg.text}</p>}
+                  </>
+                )}
+                
+                <button type="button" className="st-btn st-btn-ghost" onClick={() => { setConfirming(false); setDelText(''); setDelPassword('') }}>
+                  Cancel
+                </button>
+            </div>
+          )}
         </section>
 
       </div>
