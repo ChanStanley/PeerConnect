@@ -56,6 +56,12 @@ class StudyGroupRequest(Base):
                 "user_id IS NOT NULL OR group_id IS NOT NULL",
                 name="require_request_reciever_id"
             ),
+            UniqueConstraint(
+                "user_id",
+                "group_id",
+                "request_type",
+                name="uq_user_group_request_type"
+            ),
         )
 
 

@@ -20,3 +20,10 @@ class CourseGroupMatchOut(BaseModel):
     group_id: int
     preferred_match: bool
     possible_match: bool
+
+
+class CourseOut(BaseModel):
+    id: int
+    name: str
+    description: str
+    has_group: bool
