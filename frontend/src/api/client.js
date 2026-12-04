@@ -17,6 +17,10 @@ export function clearToken(){
     sessionStorage.removeItem(TOKEN_KEY);
 }
 
+export function isRemembered() {
+    return localStorage.getItem(TOKEN_KEY) !== null;
+}
+
 export async function apiFetch(path, {method = "GET", body, auth = false} = {}){
     const headers = {};
     if (body) {headers["Content-Type"] = "application/json";}

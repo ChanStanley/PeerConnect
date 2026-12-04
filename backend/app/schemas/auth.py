@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -15,9 +15,24 @@ class UserOut(BaseModel):
     email: EmailStr
     full_name: str
     onboarding_completed: bool
-    # role: str
 
     model_config = {"from_attributes": True}
+
+class GoogleLogin(BaseModel):
+    credential: str # the ID token Google gives the browse3r
+    remember: bool = False
+
+class AccountUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    full_name: str = Field(min_length=1, max_length=100)
+    email: EmailStr
+    current_password: str | None = None # only needed when the email changes
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+    remember: bool = False
 
 class TokenResponse(BaseModel):
     access_token: str

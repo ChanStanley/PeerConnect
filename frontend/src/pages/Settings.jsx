@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
-import { apiFetch } from '../api/client.js'
+import { apiFetch, saveToken, isRemembered } from '../api/client.js'
 import './Settings.css'
 
 // ----- Turns an API error into a message a person can read -----
@@ -26,6 +26,10 @@ export default function Settings() {
   const [email, setEmail] = useState(user.email || '')
   const [infoMsg, setInfoMsg] = useState(null) // { type: 'ok' | 'error', text }
   const [savingInfo, setSavingInfo] = useState(false)
+  
+  const [savedEmail, setSavedEmail] = useState(user.email || '')
+  const [infoPassword, setInfoPassword] = useState('')
+  const emailChanged = email.trim().toLowerCase() !== savedEmail.toLowerCase()
 
   // ----- Password form -----
   const [current, setCurrent] = useState('')
@@ -44,11 +48,17 @@ export default function Settings() {
     }
     setSavingInfo(true)
     try {
-      await apiFetch('/auth/me', {
+      const updated = await apiFetch('/auth/me', {
         method: 'PATCH',
         auth: true,
-        body: { full_name: fullName.trim(), email: email.trim() },
+        body: {
+          full_name: fullName.trim(),
+          email: email.trim(),
+          current_password: emailChanged ? infoPassword : undefined,
+        },
       })
+      setSavedEmail(updated.email)
+      setInfoPassword('')
       setInfoMsg({ type: 'ok', text: 'Saved. Your sidebar name updates the next time you sign in.' })
     } catch (err) {
       setInfoMsg({ type: 'error', text: friendlyError(err) })
@@ -71,11 +81,13 @@ export default function Settings() {
     }
     setSavingPw(true)
     try {
-      await apiFetch('/auth/change-password', {
+      const remember = isRemembered() // read before saveToken replaces the stored token
+      const { access_token } = await apiFetch('/auth/change-password', {
         method: 'POST',
         auth: true,
-        body: { current_password: current, new_password: next },
+        body: { current_password: current, new_password: next, remember },
       })
+      saveToken(access_token, remember) // the old token stops working after a password change
       setPwMsg({ type: 'ok', text: 'Password updated.' })
       setCurrent('')
       setNext('')
@@ -104,6 +116,13 @@ export default function Settings() {
             <input id="st-email" type="email" className="input" value={email}
               onChange={e => setEmail(e.target.value)} />
 
+            {emailChanged && (
+              <>
+                <label className="st-label" htmlFor="st-info-pw">Current password (needed to change your email)</label>
+                <input id="st-info-pw" type="password" className="input" autoComplete="current-password"
+                  value={infoPassword} onChange={e => setInfoPassword(e.target.value)} />
+              </>
+            )}
             {infoMsg && <p className={`st-msg ${infoMsg.type}`}>{infoMsg.text}</p>}
             <button className="st-btn" disabled={savingInfo}>
               {savingInfo ? 'Saving…' : 'Save changes'}

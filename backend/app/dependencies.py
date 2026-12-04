@@ -12,9 +12,9 @@ async def get_current_user(
     creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: AsyncSession= Depends(get_db),
     ) -> User:
-    user_id = decode_access_token(creds.credentials)
-    user = await db.get(User, user_id) if user_id is not None else None
-    if user is None:
+    decoded = decode_access_token(creds.credentials) # (user_id, token_version) or None
+    user = await db.get(User, decoded[0]) if decoded else None
+    if user is None or user.token_version != decoded[1]:
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired token",
