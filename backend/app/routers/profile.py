@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, exists
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -8,9 +8,12 @@ from app.models.user import User
 from app.models.availability_block import AvailabilityBlock
 from app.models.course import Course
 from app.models.profile import Profile
-from app.models.study_group import StudyGroup
+from app.models.study_group import StudyGroup, StudyGroupMember, StudyGroupRequest, RequestType
+from app.schemas.course import CourseOut
 from app.schemas.profile import BlockIn, OnboardingIn
+from app.schemas.study_group import GroupRequestOut, GroupRequestsOut, UserStudyGroupOut
 from app.repositories.courseRepo import CourseRepository
+from app.repositories import studyGroupRepo
 from app.schemas.auth import UserOut
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -107,3 +110,68 @@ async def create_availability_block(
     await db.commit()
 
     return  {"message": "availability block created"}
+
+
+@router.get("/courses", response_model=list[CourseOut])
+async def get_user_courses(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    has_group_expr = exists().where(
+        StudyGroup.course_id == Course.id
+    )
+    
+    rows = (await db.execute(
+        select(Course, has_group_expr.label("has_group"))
+        .where(Course.user_id == current_user.id)
+    )).all()
+
+    return [
+        CourseOut(
+            id=course.id,
+            name=course.name,
+            description=course.description,
+            has_group=has_group
+        )
+        for course, has_group in rows
+    ]
+
+@router.get("/studygroup", response_model=list[UserStudyGroupOut])
+async def get_study_groups(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # every group the user is a member of, with the course it belongs to
+    rows = (await db.execute(
+        select(StudyGroup, Course)
+            .join(StudyGroupMember, StudyGroupMember.study_group_id == StudyGroup.id)
+            .join(Course, Course.id == StudyGroup.course_id)
+            .where(StudyGroupMember.user_id == current_user.id)
+            .order_by(StudyGroup.id)
+    )).all()
+
+    return [
+        UserStudyGroupOut(
+            id=group.id,
+            name=group.name,
+            open=group.open,
+            course_id=course.id,
+            course_name=course.name,
+            is_owner=course.user_id == current_user.id,
+        )
+        for group, course in rows
+    ]
+
+@router.get("/studygroup/request", response_model=GroupRequestsOut)
+async def get_group_requests(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # the user's side of things: groups they asked to join, and groups that invited them
+    rows = await studyGroupRepo.list_pending_requests(db, StudyGroupRequest.user_id == current_user.id)
+    requests = [GroupRequestOut.from_row(*row) for row in rows]
+
+    return GroupRequestsOut(
+        join=[r for r in requests if r.request_type == RequestType.JOIN.value],
+        invite=[r for r in requests if r.request_type == RequestType.INVITE.value],
+    )

@@ -56,6 +56,12 @@ class StudyGroupRequest(Base):
                 "user_id IS NOT NULL OR group_id IS NOT NULL",
                 name="require_request_reciever_id"
             ),
+            UniqueConstraint(
+                "user_id",
+                "group_id",
+                "request_type",
+                name="uq_user_group_request_type"
+            ),
         )
 
 
@@ -75,8 +81,8 @@ class StudyGroupMessage(Base):
     __tablename__ = "study_group_messages"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     study_group_id: Mapped[int] = mapped_column(Integer, ForeignKey("study_groups.id", ondelete="CASCADE"), nullable=False)
-    message: Mapped[str] = mapped_column(String, nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
