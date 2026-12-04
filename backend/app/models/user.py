@@ -8,12 +8,10 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=True) # None for accounts that only sign-in with Google
+    google_sub = Column(String, unique=True, index=True, nullable=True) # Google's stable user ID
     full_name = Column(String, nullable=False)
-    learning_goals = Column(String, nullable=True)
     onboarding_completed = Column(Boolean, nullable=False, default=False)
-    # integrate this later probably
-    # role = Column(String, default="student")
+    token_version = Column(Integer, nullable=False, default=0, server_default="0") # for password change (sign out when password is changed)
 
-    # for when we implement admin role for the deletes
     availability_blocks = relationship("AvailabilityBlock", uselist=True, cascade="all, delete-orphan", passive_deletes=True)

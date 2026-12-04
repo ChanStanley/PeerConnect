@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch, saveToken } from "../api/client.js";
+import GoogleButton from "../components/GoogleButton.jsx";
 import Logo from "../components/Logo.jsx";
 import './Login.css'
 
@@ -35,10 +36,6 @@ export default function Login(){
         } finally {
             setLoading(false)
         }
-    }
-
-    const handleGoogle = () => {
-        //TODO: start Google OAuth 
     }
 
     return (
@@ -134,10 +131,7 @@ export default function Login(){
 
                     <div className = "divider"><span> or </span></div>
 
-                    <button type = "button" className = "btn" onClick = {handleGoogle}>
-                        <span className = "g" aria-hidden = "true">G</span>
-                        Continue with Google
-                    </button>
+                    <GoogleButton remember={form.remember} />
 
                     <p className = "foot">
                         New here? <Link to = "/register">Create an account</Link>
