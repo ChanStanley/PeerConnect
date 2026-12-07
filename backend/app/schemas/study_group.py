@@ -1,9 +1,11 @@
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.study_group import RequestType, RequestStatus
 
 
 class StudyGroupIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True) # strip before validating to avoid whitespace group names
+
     course_id: int
     name: str = Field(default="group", min_length=1, max_length=50)
 
