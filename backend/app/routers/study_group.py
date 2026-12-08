@@ -202,21 +202,21 @@ async def respond_group_request(
         status=req.status,
     )
 
-# @router.get("/{id}/members", response_model=list[GroupMemberOut])
-# async def list_members(
-#     id: int,
-#     current_user: User = Depends(get_onboarded_user),
-#     db: AsyncSession = Depends(get_db),
-# ):
-#     group = await studyGroupRepo.get(db, id)
-#     if group is None or not await studyGroupRepo.is_member(db, group.id, current_user.id):
-#         raise HTTPException(status_code=404, detail="Study group does not exist")
+@router.get("/{id}/members", response_model=list[GroupMemberOut])
+async def list_members(
+    id: int,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db),
+):
+    group = await studyGroupRepo.get(db, id)
+    if group is None or not await studyGroupRepo.is_member(db, group.id, current_user.id):
+        raise HTTPException(status_code=404, detail="Study group does not exist")
 
-#     owner = await studyGroupRepo.owner_id(db, group)
-#     rows = (await db.execute(
-#         select(User.id, User.full_name)
-#         .join(StudyGroupMember, StudyGroupMember.user_id == User.id)
-#         .where(StudyGroupMember.study_group_id == group.id)
-#         .order_by(StudyGroupMember.id)
-#     )).all()
-#     return [GroupMemberOut(id=r.id, full_name=r.full_name, is_owner=r.id == owner) for r in rows]
+    owner = await studyGroupRepo.owner_id(db, group)
+    rows = (await db.execute(
+        select(User.id, User.full_name)
+        .join(StudyGroupMember, StudyGroupMember.user_id == User.id)
+        .where(StudyGroupMember.study_group_id == group.id)
+        .order_by(StudyGroupMember.id)
+    )).all()
+    return [GroupMemberOut(id=r.id, full_name=r.full_name, is_owner=r.id == owner) for r in rows]

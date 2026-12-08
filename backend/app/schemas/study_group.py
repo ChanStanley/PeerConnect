@@ -84,3 +84,9 @@ class GroupRequestStatusOut(BaseModel):
 class GroupRequestsOut(BaseModel):
     join: list[GroupRequestOut] # pending join requests (a user asking a group to let them in)
     invite: list[GroupRequestOut] # pending invites (a group asking a user to join)
+
+# for putting a name to chat messages
+class GroupMemberOut(BaseModel):
+    id: int
+    full_name: str
+    is_owner: bool
