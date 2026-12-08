@@ -21,7 +21,7 @@ export function isRemembered() {
     return localStorage.getItem(TOKEN_KEY) !== null;
 }
 
-export async function apiFetch(path, {method = "GET", body, auth = false} = {}){
+export async function apiFetch(path, {method = "GET", body, auth = false} = {}, query = null){
     const headers = {};
     if (body) {headers["Content-Type"] = "application/json";}
     

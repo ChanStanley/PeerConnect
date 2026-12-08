@@ -1,0 +1,223 @@
+/*  Two columns: content in the middle, group list on the right  */
+.sg-layout {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+
+/*  Middle area  */
+.sg-main { min-width: 0; }
+.sg-empty {
+  padding: 48px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.sg-panel {
+  padding: 22px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sg-panel h2 { font-size: 22px; font-weight: 700; }
+.sg-kicker,
+.sg-section-title,
+.sg-side-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sg-kicker { color: var(--primary); margin-top: 4px; }
+.sg-section-title { margin-top: 20px; color: var(--muted); }
+
+/*  Tab bar above an open group  */
+.sg-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+.sg-tab {
+  flex: 1;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.sg-tab:hover { background: var(--bg); color: var(--ink); }
+.sg-tab.active { background: var(--primary-soft); color: var(--primary); }
+
+/*  Small pills (open/closed, owner/member, request state)  */
+.sg-tags { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.sg-tag {
+  flex: none;
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.sg-tag.on {
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
+  color: var(--primary);
+}
+
+/*  Placeholder for the group details  */
+.sg-placeholder {
+  margin-top: 20px;
+  padding: 48px;
+  border: 1px dashed var(--primary-line);
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/*  Request rows  */
+.sg-req-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.sg-req {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sg-req > div:first-child { min-width: 0; }
+.sg-req h3 { font-size: 14px; font-weight: 700; }
+.sg-req-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+/*  Find users rows: person on the left, Invite button on the right  */
+.sg-user {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sg-user-main { display: flex; align-items: center; gap: 16px; }
+.sg-user-info { flex: 1; min-width: 0; }
+.sg-user h3 { font-size: 14px; font-weight: 700; }
+.sg-overlap { margin-top: 6px; }
+
+/*  Actions on the right, sized like the courses page (the global .btn is width: 100%)  */
+.sg-actions { flex: none; display: flex; align-items: center; gap: 10px; }
+.sg-actions .btn { width: auto; padding: 0 18px; }
+.sg-actions .btn:disabled { opacity: 0.6; cursor: default; }
+
+/*  "Invited" / "Joined" label, sized like a button so rows line up  */
+.sg-sent {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-line);
+  color: var(--primary);
+}
+
+/*  Result of inviting someone  */
+.sg-message { margin-top: 10px; font-size: 13px; }
+.sg-message.ok { color: var(--primary); }
+.sg-message.error { color: #c0392b; }
+
+/*  Right column  */
+.sg-side {
+  position: sticky;
+  top: 24px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/*  "View my requests" text link  */
+.sg-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+}
+.sg-link:hover,
+.sg-link.active { text-decoration: underline; }
+
+.sg-side-title { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); }
+
+/*  Group list: rows darken on hover, selected row is tinted  */
+.sg-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.sg-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.sg-item:hover { background: var(--bg); }
+.sg-item.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
+}
+.sg-item.active:hover { background: var(--primary-line); }
+.sg-item-name { font-size: 14px; font-weight: 700; }
+.sg-item-sub { font-size: 12px; color: var(--muted); }
+
+/*  Loading / error / empty messages  */
+.sg-status { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.sg-status.error { color: #c0392b; }
+
+/*  Small screens: list goes above the content  */
+@media (max-width: 800px) {
+  .sg-layout { grid-template-columns: 1fr; }
+  .sg-side { position: static; order: -1; }
+  .sg-user-main,
+  .sg-req { flex-direction: column; align-items: stretch; }
+  .sg-actions .btn { flex: 1; }
+}

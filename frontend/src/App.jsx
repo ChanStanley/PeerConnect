@@ -15,6 +15,8 @@ import Profile from "./pages/Profile.jsx";
 import Status from "./pages/Status.jsx";
 import MatchProfile from "./pages/MatchProfile.jsx";
 import Settings from "./pages/Settings.jsx";
+import Courses from "./pages/courses.jsx";
+import StudyGroups from "./pages/StudyGroups.jsx";
 
 function App() {
   return (
@@ -46,6 +48,8 @@ function App() {
           <Route path="/flashcards" element={<Flashcards />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/study_groups" element={<StudyGroups />} />
         </Route>
       </Route>
 

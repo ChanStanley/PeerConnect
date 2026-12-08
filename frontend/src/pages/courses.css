@@ -1,0 +1,153 @@
+/*  Count above the list  */
+.crs-count {
+  margin-top: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/*  Course list  */
+.crs-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+/*  Course row: card with details left, buttons right  */
+.crs-row {
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.crs-main { display: flex; align-items: center; gap: 16px; }
+.crs-info { flex: 1; min-width: 0; }
+.crs-info h2 { font-size: 16px; font-weight: 700; }
+.crs-desc { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/*  Actions  */
+.crs-actions { flex: none; display: flex; align-items: center; gap: 10px; }
+.crs-actions .btn { width: auto; padding: 0 18px; }
+.crs-actions .btn:disabled { opacity: 0.6; cursor: default; }
+
+/*  "Already has a group" label, sized like a button so rows line up  */
+.crs-has-group {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-line);
+  color: var(--primary);
+}
+
+/*  Result of creating a group / finding groups  */
+.crs-message { margin-top: 12px; font-size: 13px; }
+.crs-message.ok { color: var(--primary); }
+.crs-message.error { color: #c0392b; }
+
+/*  Matched groups, nested under the course row  */
+.crs-groups {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.crs-groups-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.crs-group-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.crs-group {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.crs-group-main { display: flex; align-items: center; gap: 16px; }
+.crs-group h3 { font-size: 14px; font-weight: 700; }
+
+/*  Schedule overlap pill  */
+.crs-overlap {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.crs-overlap.preferred {
+  background: var(--primary-soft);
+  border-color: var(--primary-line);
+  color: var(--primary);
+}
+
+/*  Create-group pop-up (same look as the Schedule add-event pop-up)  */
+.crs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(43, 30, 22, 0.5);
+}
+.crs-modal {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.crs-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crs-modal h2 { font-size: 16px; font-weight: 700; }
+.crs-modal .crs-desc { margin-top: -10px; }
+.crs-modal .crs-message { margin-top: 0; font-size: 12px; }
+.crs-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+.crs-close:hover { background: var(--bg); color: var(--ink); }
+.crs-field { display: grid; gap: 6px; }
+.crs-field label { font-size: 11px; font-weight: 600; }
+.crs-modal-actions { display: flex; gap: 10px; }
+.crs-modal-actions .btn { flex: 1; width: auto; }
+.crs-modal-actions .btn:disabled { opacity: 0.6; cursor: default; }
+
+/*  Loading / error / empty messages  */
+.crs-status { margin-top: 24px; font-size: 13px; color: var(--muted); }
+.crs-status.error { color: #c0392b; }
+
+/*  Small screens: stack the buttons under the course details  */
+@media (max-width: 640px) {
+  .crs-main,
+  .crs-group-main { flex-direction: column; align-items: stretch; }
+  .crs-actions { flex-wrap: wrap; }
+  .crs-actions .btn { flex: 1; }
+}

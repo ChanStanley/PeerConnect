@@ -11,6 +11,8 @@ const NAV = [
     { to: '/schedule', label: 'Schedule'},
     { to: '/flashcards', label: 'Study Tools'},
     { to: '/profile', label: 'Profile'},
+    { to: '/courses', label: 'Courses'},
+    { to: '/study_groups', label: 'Study Groups'},
     
 ]
 

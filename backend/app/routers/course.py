@@ -41,28 +41,37 @@ async def match_users(
     # added ownership check
     if course is None or course.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Course does not exist")
+    # checks if study group exists for course
+    study_group = (await db.execute(select(StudyGroup).where(StudyGroup.course_id == course.id))).scalar_one_or_none()
+    if study_group is None:
+        raise HTTPException(status_code=404, detail="Course does not exist")
 
     # find similar courses, have it eager load course.user and user.availability_blocks
-    courses = (await db.execute(select(Course)
-        .options(joinedload(Course.user).selectinload(User.availability_blocks))
+    courses = (await db.execute(select(Course, User)
+        .options(selectinload(User.availability_blocks))
+        .join(User, User.id == Course.user_id)
         .where(Course.user_id != current_user.id)
         .where(Course.searching == True)
+        .where(~exists().where(
+                StudyGroupMember.study_group_id == study_group.id,
+                StudyGroupMember.user_id == User.id
+        ))
         .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
         .order_by(Course.embedding.cosine_distance(course.embedding))
         .limit(50)
-    )).scalars().all()
+    )).all()
 
     # get when user is available
     block_hash = await courseRepo.get_availability(current_user.id)
 
     # create CourseUserMatchOut for each matching course found
     response = []
-    for row in courses:
+    for course, user in courses:
         isPreferred = False
         isPossible = False
 
         # check if there is overlapping times in preferred or possible
-        for other in row.user.availability_blocks:
+        for other in user.availability_blocks:
              if (block_hash.get(other.day)):
                 if ((block_hash[other.day].preferred & other.preferred) > 0):
                     isPreferred = True
@@ -70,10 +79,10 @@ async def match_users(
                     isPossible = True
 
         response.append(CourseUserMatchOut(
-            name=row.name,
-            description=row.description,
-            username=row.user.full_name,
-            user_id=row.user_id,
+            name=course.name,
+            description=course.description,
+            username=user.full_name,
+            user_id=course.user_id,
             preferred_match=isPreferred,
             possible_match=isPossible
         ))
