@@ -24,7 +24,7 @@ from app.schemas.study_group import (
     GroupRequestOut,
     GroupRequestStatusOut,
     GroupRequestsOut,
-    # GroupMemberOut
+    GroupMemberOut
 )
 
 router = APIRouter(prefix="/study_groups")
