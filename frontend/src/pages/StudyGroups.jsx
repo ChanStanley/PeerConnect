@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import Layout from '../components/Layout.jsx'
 import { apiFetch } from '../api/client.js'
+import { useOutletContext } from 'react-router-dom'
+import GroupChat from '../components/GroupChat.jsx'
 import './StudyGroups.css'
 
 //  Constants
@@ -68,6 +70,9 @@ function RequestList({ title, requests, show, tag, emptyText, onRespond, respond
 }
 
 export default function StudyGroups() {
+  //  get current user (page sits inside RequireOnboarding so it works)
+  const { user } = useOutletContext()
+  
   //  State
   // groups: the groups the user is in ({ id, name, open, course_id, course_name, is_owner })
   // loading / error: first load of the group list
@@ -286,7 +291,7 @@ export default function StudyGroups() {
                 )}
 
                 {/* Placeholder tabs */}
-                {tab === 'chat' && <div className="sg-placeholder">Group chat coming soon</div>}
+                {tab === 'chat' && (<GroupChat key ={selected.id} groupId={selected.id} currentUserId={user.id} />)}
                 {tab === 'sessions' && <div className="sg-placeholder">Study sessions coming soon</div>}
                 {tab === 'flashcards' && <div className="sg-placeholder">Group flashcards coming soon</div>}
 

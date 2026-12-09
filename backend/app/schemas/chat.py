@@ -1,9 +1,10 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class MessageIn(BaseModel):
-    content: str = Field(default=None, max_length=4000)
+    model_config = ConfigDict(str_strip_whitespace=True)
+    content: str = Field(min_length=1, max_length=4000)
 
 class MessageOut(BaseModel):
     id: int
