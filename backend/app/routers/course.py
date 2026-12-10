@@ -26,6 +26,29 @@ async def get_course(id: int):
 @router.put("/{id}")
 async def update_course(id: int):
     pass
+
+# delete one of the current users courses
+@router.delete("/{id}")
+async def delete_course(
+    id: int,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # get the course and make sure it belongs to the user
+    course = await db.get(Course, id)
+    if course is None or course.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Course does not exist")
+
+    # a course with a study group can't be removed, because the group points at it
+    study_group = (await db.execute(
+        select(StudyGroup).where(StudyGroup.course_id == course.id)
+    )).scalars().first()
+    if study_group is not None:
+        raise HTTPException(status_code=409, detail="Leave or delete this course's study group first")
+
+    await db.delete(course)
+    await db.commit()
+    return {"id": id}
  
  
 @router.get("/{id}/match-users", response_model=list[CourseUserMatchOut])
@@ -42,24 +65,44 @@ async def match_users(
     if course is None or course.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Course does not exist")
     # checks if study group exists for course
-    study_group = (await db.execute(select(StudyGroup).where(StudyGroup.course_id == course.id))).scalar_one_or_none()
-    if study_group is None:
-        raise HTTPException(status_code=404, detail="Course does not exist")
+    study_group = (await db.execute(select(StudyGroup).where(StudyGroup.course_id == course.id))).scalars().first()
+    # if study_group is None:
+    #     raise HTTPException(status_code=404, detail="Course does not exist")
 
-    # find similar courses, have it eager load course.user and user.availability_blocks
-    courses = (await db.execute(select(Course, User)
+    # find similar courses, eager load user.availability_blocks
+    query = (
+        select(Course, User)
         .options(selectinload(User.availability_blocks))
         .join(User, User.id == Course.user_id)
         .where(Course.user_id != current_user.id)
         .where(Course.searching == True)
-        .where(~exists().where(
-                StudyGroupMember.study_group_id == study_group.id,
-                StudyGroupMember.user_id == User.id
-        ))
         .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
-        .order_by(Course.embedding.cosine_distance(course.embedding))
-        .limit(50)
+    )
+
+    # only filter out group members when a group exists
+    if study_group is not None:
+        query = query.where(~exists().where(
+            StudyGroupMember.study_group_id == study_group.id,
+            StudyGroupMember.user_id == User.id
+        ))
+
+    courses = (await db.execute(
+        query.order_by(Course.embedding.cosine_distance(course.embedding)).limit(50)
     )).all()
+    # find similar courses, have it eager load course.user and user.availability_blocks
+    # courses = (await db.execute(select(Course, User)
+    #     .options(selectinload(User.availability_blocks))
+    #     .join(User, User.id == Course.user_id)
+    #     .where(Course.user_id != current_user.id)
+    #     .where(Course.searching == True)
+    #     .where(~exists().where(
+    #             StudyGroupMember.study_group_id == study_group.id,
+    #             StudyGroupMember.user_id == User.id
+    #     ))
+    #     .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
+    #     .order_by(Course.embedding.cosine_distance(course.embedding))
+    #     .limit(50)
+    # )).all()
 
     # get when user is available
     block_hash = await courseRepo.get_availability(current_user.id)

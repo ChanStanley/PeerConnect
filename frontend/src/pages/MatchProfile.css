@@ -58,3 +58,16 @@
 @media (max-width: 900px) {
   .mp-layout { grid-template-columns: 1fr; }
 }
+
+/*  Schedule a session form  */
+.mp-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mp-msg { margin: 10px 0 0; font-size: 12px; }
+.mp-msg.ok { color: var(--primary); }
+.mp-msg.error { color: #b42318; }
+
+/* Space above the Add to my schedule button */
+.mp-side form .btn { margin-top: 18px; }
+
+/* Even spacing between the form fields */
+.mp-side .mp-field { margin-bottom: 14px; }
+.mp-times .mp-field { margin-bottom: 0; }

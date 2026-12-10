@@ -14,8 +14,8 @@ import './StudyGroups.css'
 const TABS = [
   { key: 'details', label: 'Details' },
   { key: 'chat', label: 'Chat' },
-  { key: 'sessions', label: 'Study sessions' },
-  { key: 'flashcards', label: 'Flashcards' },
+  // { key: 'sessions', label: 'Study sessions' },
+  // { key: 'flashcards', label: 'Flashcards' },
   { key: 'requests', label: 'Requests', ownerOnly: true },
   { key: 'find', label: 'Find users', ownerOnly: true },
 ]
@@ -318,8 +318,8 @@ export default function StudyGroups() {
 
                 {/* Placeholder tabs */}
                 {tab === 'chat' && (<GroupChat key ={selected.id} groupId={selected.id} currentUserId={user.id} />)}
-                {tab === 'sessions' && <div className="sg-placeholder">Study sessions coming soon</div>}
-                {tab === 'flashcards' && <div className="sg-placeholder">Group flashcards coming soon</div>}
+                {/* {tab === 'sessions' && <div className="sg-placeholder">Study sessions coming soon</div>} */}
+                {/* {tab === 'flashcards' && <div className="sg-placeholder">Group flashcards coming soon</div>} */}
 
                 {/* Status for the Requests and Find users tabs */}
                 {(tab === 'requests' || tab === 'find') && (

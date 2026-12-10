@@ -71,3 +71,18 @@ export function getUpcoming(events, now, days, type) {
   }
   return list.sort((a, b) => a.start - b.start)
 }
+
+//  Saving 
+// Writes the user's events list (if storage fails, events just won't be remembered)
+function saveEvents(userId, events) {
+  try {
+    localStorage.setItem(`peerconnect_events_${userId}`, JSON.stringify(events))
+  } catch {
+    // storage is unavailable
+  }
+}
+
+// Adds one event to the user's list (used by the match profile to put a session on the calendar)
+export function addEvent(userId, event) {
+  saveEvents(userId, [...loadEvents(userId), event])
+}

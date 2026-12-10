@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { saveToken } from "../api/client.js";
 import Logo from "../components/Logo.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 import "../components/flow-layout.css"; // shared sidebar layout
 import "./Register.css";
 import { clearDraft } from "../utils/onboardingDraft.js";
@@ -38,6 +39,7 @@ export default function Register()
   // error: message shown under the form if something fails
   // loading: disables the button while a request is in progress
   const [form, setForm] = useState({ full_name: "", email: "", password: "" });
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -52,6 +54,13 @@ export default function Register()
   const handleSubmit = async (e) => {
     e.preventDefault(); // stop the browser from reloading the page
     setError("");
+
+    //stop here if the two passwords dont match
+    if(form.password !== confirm)
+    {
+      setError("Passwords do not match");
+      return;
+    }
     setLoading(true);
     try {
       // Step 1: create the account
@@ -168,19 +177,38 @@ export default function Register()
             </div>
 
             {/* Password */}
-            <div className="reg-field">
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                className="input"
-                autoComplete="new-password"
-                value={form.password}
-                onChange={handleChange}
-                minLength={8}
+            <div className = "reg-field">
+              <label htmlFor = "password">Password</label>
+              <PasswordInput
+                id = "password"
+                name = "password"
+                autoComplete = "new-password"
+                value = {form.password}
+                onChange = {handleChange}
+                minLength = {8}
                 required
               />
+            </div>
+
+            {/* Confirm password */}
+            <div className = "reg-field">
+              <label htmlFor = "confirm">Confirm password</label>
+              <PasswordInput
+                id = "confirm"
+                name = "confirm"
+                autoComplete ="new-password"
+                value = {confirm}
+                onChange = {(e) => setConfirm(e.target.value)}
+                minLength = {8}
+                required
+              />
+
+              {/*live match message that shows once they start typing*/}
+              {confirm && (
+                <p className = {`reg-match ${form.password === confirm ? "ok" : "bad"}`} aria-live = "polite">
+                  {form.password === confirm ? "Passwords match!" : "Passwords do not match."}
+                </p>
+              )}
             </div>
 
             {/* Error message (only shows when there is one) */}

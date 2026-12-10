@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiFetch, saveToken } from "../api/client.js";
 import GoogleButton from "../components/GoogleButton.jsx";
 import Logo from "../components/Logo.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 import './Login.css'
 
 export default function Login(){
@@ -50,13 +51,6 @@ export default function Login(){
                     <p className = "lede">
                         Match with classmates who share your courses, goals, and availability
                     </p>
-
-                    {/*TODO: swap gradient for real photo*/}
-                    <figure className = "photo">
-                        <figcaption>
-
-                        </figcaption>
-                    </figure>
                 </div>
             </section>
 
@@ -104,11 +98,9 @@ export default function Login(){
                         </div>
                         <div className="field">
                             <label htmlFor="password">Password</label>
-                            <input
+                            <PasswordInput
                                 id="password"
                                 name="password"
-                                type="password"
-                                className="input"
                                 autoComplete="current-password"
                                 value={form.password}
                                 onChange={handleChange}
