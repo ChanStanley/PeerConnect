@@ -1,11 +1,17 @@
+import threading
 from starlette.concurrency import run_in_threadpool
 
-def _get_model():
-    global _get_model
-    if _model is None:
-        from sentence_transformers import SentenceTransformer
+_model = None
+_model_lock = threading.Lock()
 
-        _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+def _get_model():
+    global _model
+    if _model is None:
+        with _model_lock:
+            if _model is None:
+                from sentence_transformers import SentenceTransformer
+
+                _model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
     return _model
 
 def _encode_one(text: str) -> list[float]:
