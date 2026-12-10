@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { saveToken } from "../api/client.js";
 import Logo from "../components/Logo.jsx";
 import PasswordInput from "../components/PasswordInput.jsx";
-import "../components/flow-layout.css"; // shared sidebar layout
+import "../components/Flow-Layout.css"; // shared sidebar layout
 import "./Register.css";
 import { clearDraft } from "../utils/onboardingDraft.js";
 

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Navigate, useOutletContext } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
-import '../components/flow-layout.css' // shared sidebar layout
+import '../components/Flow-Layout.css' // shared sidebar layout
 import './Availability.css'
 import { apiFetch } from '../api/client.js'
 import { clearDraft, loadDraft, nextOnboardingStep } from '../utils/onboardingDraft.js'
