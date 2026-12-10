@@ -19,12 +19,40 @@ function shuffle(items) {
   return result;
 }
 
-// Builds multiple-choice questions: 1 right answer + up to 3 wrong ones from the same deck
+// Builds the quiz. Cards that share a concept group (card[2]) are variations of one concept.
+// Picks `limit` concepts, then asks up to 3 variations of each (round by round).
 function makeQuiz(cards, limit) {
-  return shuffle(cards).slice(0, limit).map(([question, answer]) => {
-    const wrong = [...new Set(cards.map(card => card[1]).filter(a => a !== answer))];
-    return { question, answer, options: shuffle([answer, ...shuffle(wrong).slice(0, 3)]) };
+  const groups = new Map();
+  cards.forEach((card, i) => {
+    const key = card[2] ?? `custom-${i}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(card);
   });
+  const chosen = shuffle([...groups.values()]).slice(0, limit);
+  const result = [];
+  for (let round = 0; round < 3; round++) {
+    for (const group of shuffle(chosen)) {
+      const card = group[round];
+      if (!card) continue;
+      const [question, answer, topic] = card;
+      // Wrong answers come from other cards of the same kind
+      const pool = cards.filter(c => c[1] !== answer && (c[2] === undefined || typeof c[2] === typeof topic));
+      let wrong = [...new Set(pool.map(c => c[1]))];
+      if (/^\d+$/.test(answer)) {
+        const n = Number(answer);
+        wrong = [...new Set([n + 1, n + 2, Math.max(0, n - 1), n + 3].map(String))].filter(x => x !== answer);
+      } else if (answer.includes("/") && topic === "fractions") {
+        wrong = ["1/4", "1/2", "3/4", "1", "2/3"].filter(x => x !== answer);
+      } else if (typeof topic === "number") {
+        const short = round === 1;
+        wrong = [...new Set(cards.filter((c, i) =>
+          c[1] !== answer && (short ? i >= groups.size && i < groups.size * 2 : i < groups.size)
+        ).map(c => c[1]))];
+      }
+      result.push({ question, answer, topic: topic ?? question, options: shuffle([answer, ...shuffle(wrong).slice(0, 3)]) });
+    }
+  }
+  return result;
 }
 
 function daysUntil(date) {
@@ -104,6 +132,7 @@ export default function Flashcards() {
   const [selected, setSelected] = useState(null);
   const [responses, setResponses] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [reaction, setReaction] = useState(null); // null | "skip" | "giveup"
   const [quizLength, setQuizLength] = useState(10);
 
   // ===== Save to localStorage whenever data changes =====
@@ -304,6 +333,7 @@ export default function Flashcards() {
   function startQuiz(deck = active) {
     if (!deck || deck.cards.length < 4) return;
     setQuiz(makeQuiz(deck.cards, quizLength));
+    setReaction(null);
     setQuizIndex(0);
     setSelected(null);
     setResponses([]);
@@ -322,8 +352,36 @@ export default function Flashcards() {
     }]);
   }
 
+  // Skip: the question goes to the back of the line
+  function skipQuestion() {
+    if (selected !== null || reaction) return;
+    setReaction("skip");
+  }
+
+  function giveUp() {
+    if (selected !== null || reaction) return;
+    setReaction("giveup");
+    chooseAnswer("Gave up");
+  }
+
   function nextQuestion() {
+    if (reaction === "skip") {
+      if (quizIndex < quiz.length - 1) {
+        setQuiz(old => [...old.slice(0, quizIndex), ...old.slice(quizIndex + 1), old[quizIndex]]);
+      }
+      setReaction(null);
+      return;
+    }
+    setReaction(null);
     if (quizIndex < quiz.length - 1) {
+      // Missed a question: its related variations move up next
+      if (selected !== quiz[quizIndex].answer) {
+        setQuiz(old => {
+          const tail = old.slice(quizIndex + 1);
+          const related = tail.filter(q => q.topic === old[quizIndex].topic);
+          return [...old.slice(0, quizIndex + 1), ...related, ...tail.filter(q => q.topic !== old[quizIndex].topic)];
+        });
+      }
       setQuizIndex(i => i + 1);
       setSelected(null);
     } else {
@@ -584,15 +642,15 @@ export default function Flashcards() {
             <section className="fc-panel fc-gap">
               <h2>Quiz settings</h2>
               <div className="fc-form-row">
-                <label className="fc-label">Questions per quiz</label>
+                <label className="fc-label">Concepts per quiz</label>
                 <select className="fc-input fc-select" value={quizLength}
                   onChange={e => setQuizLength(Number(e.target.value))}>
-                  <option value={5}>5 questions</option>
-                  <option value={10}>10 questions</option>
-                  <option value={20}>20 questions</option>
+                  <option value={5}>5 concepts</option>
+                  <option value={10}>10 concepts</option>
+                  <option value={20}>20 concepts</option>
                 </select>
               </div>
-              <p className="fc-note">Shorter decks will use however many cards are available.</p>
+              <p className="fc-note">Each built-in concept has three question variations. Miss one and the related questions come up next. Personal decks use their available cards.</p>
             </section>
             {decks.map(d => (
               <div className="fc-quiz-row" key={d.id}>
@@ -772,7 +830,7 @@ export default function Flashcards() {
                     <div className="fc-track"><div style={{ width: `${((quizIndex + 1) / quiz.length) * 100}%` }} /></div>
                     <h2 className="fc-question">{quiz[quizIndex].question}</h2>
                     {quiz[quizIndex].options.map((option, i) => (
-                      <button key={i} disabled={selected !== null}
+                      <button key={i} disabled={selected !== null || reaction !== null}
                         className={`fc-option ${selected !== null
                           ? option === quiz[quizIndex].answer ? "correct"
                             : option === selected ? "wrong" : ""
@@ -781,6 +839,27 @@ export default function Flashcards() {
                         {String.fromCharCode(65 + i)}. {option}
                       </button>
                     ))}
+                    {selected === null && !reaction && (
+                      <div className="fc-actions">
+                        <button className="fc-btn alt" disabled={quizIndex === quiz.length - 1} onClick={skipQuestion}>Skip and come back later</button>
+                        <button className="fc-btn danger" onClick={giveUp}>Give up</button>
+                      </div>
+                    )}
+                    {reaction && (
+                      <div className="fc-comic" role="status">
+                        <svg viewBox="0 0 160 120" width="160" aria-hidden="true">
+                          <g className="fc-comic-face">
+                            <ellipse cx="80" cy="59" rx="48" ry="43" fill="#f5ca75" stroke="#49382c" strokeWidth="3" />
+                            <path d="M48 45 l17 8 M112 45 l-17 8" stroke="#49382c" strokeWidth="5" strokeLinecap="round" />
+                            <ellipse cx="80" cy="80" rx="13" ry="15" fill="#49382c" />
+                            <path className="fc-comic-tear" d="M55 55 Q40 83 55 90 Q70 83 55 55 M105 55 Q90 83 105 90 Q120 83 105 55" fill="#68b9e7" />
+                          </g>
+                        </svg>
+                        <strong>{reaction === "skip" ? "Not the dramatic exit!" : "BOOOHOOO!"}</strong>
+                        <p>{reaction === "skip" ? "This question is going to the back of the line." : "Even the study mascot is devastated. You can still get the next one!"}</p>
+                        {reaction === "skip" && <button className="fc-btn" onClick={nextQuestion}>Continue quiz</button>}
+                      </div>
+                    )}
                     {selected !== null && (
                       <div className="fc-feedback">
                         <h3>{selected === quiz[quizIndex].answer ? "Correct!" : "Not quite."}</h3>
