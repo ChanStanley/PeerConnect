@@ -22,7 +22,7 @@ async def chat_ws(websocket: WebSocket, group_id: int, ticket: str = Query(...))
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return
 
-    await manager.connect(group_id, websocket)
+    await manager.connect(group_id, websocket, user_id)
     try:
         while True:
             raw = await websocket.receive_json()
