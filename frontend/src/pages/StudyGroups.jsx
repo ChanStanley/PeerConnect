@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Layout from '../components/Layout.jsx'
 import { apiFetch } from '../api/client.js'
 import { useOutletContext } from 'react-router-dom'
+import GroupManage from '../components/GroupManage.jsx'
 import GroupChat from '../components/GroupChat.jsx'
 import './StudyGroups.css'
 
@@ -92,12 +93,14 @@ export default function StudyGroups() {
   // Group tabs. Each result is stored with the group it belongs to, so a slow
   // response for one group is never shown after switching to another
   // groupRequests: { groupId, data: { join, invite } } for the Requests tab
+  // groupNotice: result of a transfer or delete: { type, text }
   // matchUsers: { groupId, data: [{ user_id, username, name, description, preferred_match, possible_match }] }
   // tabLoading / tabError: fetching the open tab's data
   // inviteStatus: result of inviting each user, keyed by `${groupId}-${userId}` ('pending' | 'accepted')
   // inviteMessage: result shown under one user ({ key, type: 'ok' | 'error', text } or null)
   // inviting: key of the user whose invite is being sent (null when none)
   const [groupRequests, setGroupRequests] = useState(null)
+  const [groupNotice, setGroupNotice] = useState(null)
   const [matchUsers, setMatchUsers] = useState(null)
   const [tabLoading, setTabLoading] = useState(false)
   const [tabError, setTabError] = useState('')
@@ -146,6 +149,7 @@ export default function StudyGroups() {
     setTab('details')
     setTabError('')
     setRespondMessage(null)
+    setGroupNotice(null)
   }
 
   // Switches tabs. Requests and Find users pull fresh data every time they're clicked
@@ -238,6 +242,19 @@ export default function StudyGroups() {
     }
   }
 
+  // After a transfer, is_owner flips, so the owner-only tabs disappear
+  const handleTransferred = async (text) => {
+    setGroupNotice({ type: 'ok', text })
+    setTab('details')
+    await loadGroups()
+  }
+
+  const handleDeleted = async (text) => {
+    setGroupNotice({ type: 'ok', text })
+    setView(null)
+    await loadGroups()
+  }
+
   // The group currently open in the middle (undefined when none is)
   const selected = view?.type === 'group' ? groups.find((g) => g.id === view.id) : undefined
   // Tabs this user can see for the open group
@@ -252,7 +269,10 @@ export default function StudyGroups() {
     <Layout title="My study groups" description="The groups you're in and the requests you've sent or received.">
       <div className="sg-layout">
         {/* Middle: group details, requests, or a hint */}
+        
         <section className="sg-main" aria-live="polite">
+          {groupNotice && <p className={`sg-message ${groupNotice.type}`} role="status">{groupNotice.text}</p>}
+          
           {view === null && (
             <div className="sg-empty">Pick a group on the right to see its details.</div>
           )}
@@ -279,14 +299,20 @@ export default function StudyGroups() {
                 <h2>{selected.name}</h2>
                 <p className="sg-kicker">{selected.course_name || 'Study group'}</p>
 
-                {/* Details (placeholder for now) */}
+                {/* Details */}
                 {tab === 'details' && (
                   <>
                     <div className="sg-tags">
                       <span className={`sg-tag ${selected.open ? 'on' : ''}`}>{selected.open ? 'Open' : 'Closed'}</span>
                       <span className="sg-tag">{selected.is_owner ? 'Owner' : 'Member'}</span>
                     </div>
-                    <div className="sg-placeholder">Group details coming soon</div>
+                    <GroupManage 
+                      key={selected.id}
+                      group={selected}
+                      onTransferred={handleTransferred}
+                      onDeleted={handleDeleted}
+                      onLeft={handleDeleted}
+                    />
                   </>
                 )}
 
