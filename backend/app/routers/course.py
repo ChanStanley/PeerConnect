@@ -51,7 +51,7 @@ async def delete_course(
     return {"id": id}
  
  
-@router.get("/{id}/match-users", response_model=list[CourseUserMatchOut])
+@router.get("/{id}/match-users/secondary", response_model=list[CourseUserMatchOut])
 async def match_users(
     id: int,
     current_user: User = Depends(get_onboarded_user),
@@ -76,7 +76,7 @@ async def match_users(
         .join(User, User.id == Course.user_id)
         .where(Course.user_id != current_user.id)
         .where(Course.searching == True)
-        .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
+        .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
     )
 
     # only filter out group members when a group exists
@@ -132,7 +132,67 @@ async def match_users(
 
     return response
 
- 
+
+@router.get("/{id}/match-users", response_model=list[CourseUserMatchOut])
+async def match_users(
+    id: int,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db)
+):
+    courseRepo = CourseRepository(db)
+
+    # get course
+    course = await db.get(Course, id)
+    # added ownership check
+    if course is None or course.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Course does not exist")
+    # checks if study group exists for course
+    study_group = (await db.execute(select(StudyGroup).where(StudyGroup.course_id == course.id))).scalar_one_or_none()
+    if study_group is None:
+        raise HTTPException(status_code=404, detail="Course does not exist")
+
+    # find similar courses, have it eager load course.user and user.availability_blocks
+    courses = (await db.execute(select(Course, User)
+        .options(selectinload(User.availability_blocks))
+        .join(User, User.id == Course.user_id)
+        .where(Course.user_id != current_user.id)
+        .where(Course.searching == True)
+        .where(~exists().where(
+                StudyGroupMember.study_group_id == study_group.id,
+                StudyGroupMember.user_id == User.id
+        ))
+        .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
+        .order_by(Course.embedding.cosine_distance(course.embedding))
+        .limit(50)
+    )).all()
+
+    # get when user is available
+    block_hash = await courseRepo.get_availability(current_user.id)
+
+    # create CourseUserMatchOut for each matching course found
+    response = []
+    for course, user in courses:
+        isPreferred = False
+        isPossible = False
+
+        # check if there is overlapping times in preferred or possible
+        for other in user.availability_blocks:
+             if (block_hash.get(other.day)):
+                if ((block_hash[other.day].preferred & other.preferred) > 0):
+                    isPreferred = True
+                if ((block_hash[other.day].possible & other.possible) > 0):
+                    isPossible = True
+
+        response.append(CourseUserMatchOut(
+            name=course.name,
+            description=course.description,
+            username=user.full_name,
+            user_id=course.user_id,
+            preferred_match=isPreferred,
+            possible_match=isPossible
+        ))
+
+    return response
  
 @router.get("/{id}/match-groups", response_model=list[CourseGroupMatchOut])
 async def match_groups(
@@ -157,7 +217,7 @@ async def match_groups(
                 StudyGroupMember.study_group_id == StudyGroup.id,
                 StudyGroupMember.user_id == current_user.id
             ))
-            .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
+            .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
             .order_by(Course.embedding.cosine_distance(course.embedding))
             .limit(50)
     )).all()

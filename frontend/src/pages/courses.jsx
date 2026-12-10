@@ -33,6 +33,8 @@ export default function Courses() {
   const [createFor, setCreateFor] = useState(null)
   const [groupName, setGroupName] = useState('')
   const [formError, setFormError] = useState('')
+  // viewCourse: the course whose details pop-up is open (null when closed)
+  const [viewCourse, setViewCourse] = useState(null)
 
   //  Load courses
   useEffect(() => {
@@ -153,12 +155,27 @@ export default function Courses() {
       {/* One row per course: details on the left, actions on the right */}
       <ul className="crs-list">
         {courses.map((course) => (
-          <li key={course.id} className="crs-row">
+          // Clicking anywhere on the card opens the details pop-up, except on its
+          // buttons (Find groups, Create group, Join) and the matched groups list
+          <li
+            key={course.id}
+            className="crs-row"
+            onClick={(e) => {
+              if (e.target.closest('button, .crs-groups, .crs-message')) return
+              setViewCourse(course)
+            }}
+          >
             <div className="crs-main">
+              {/* Course name: also a button so keyboard users can open the pop-up */}
               <div className="crs-info">
-                <h2>{course.name}</h2>
-                {/* Only shown when the course has a description */}
-                {course.description && <p className="crs-desc">{course.description}</p>}
+                <button
+                  type="button"
+                  className="crs-name"
+                  title="View course details"
+                  onClick={() => setViewCourse(course)}
+                >
+                  <h2>{course.name}</h2>
+                </button>
               </div>
 
               {/* Actions */}
@@ -260,6 +277,49 @@ export default function Courses() {
           </li>
         ))}
       </ul>
+
+      {/* Course details pop-up: clicking the dark background, ×, Close or Escape closes it */}
+      {viewCourse && (
+        <div
+          className="crs-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="crs-view-title"
+          onClick={() => setViewCourse(null)}
+          onKeyDown={(e) => e.key === 'Escape' && setViewCourse(null)}
+        >
+          {/* Clicking inside the box should not close it */}
+          <div className="crs-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="crs-modal-head">
+              <h2 id="crs-view-title">{viewCourse.name}</h2>
+              <button
+                type="button"
+                className="crs-close"
+                aria-label="Close"
+                autoFocus
+                onClick={() => setViewCourse(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="crs-field">
+              <label>Description</label>
+              <p className="crs-course-desc">
+                {viewCourse.description || 'No description added for this course.'}
+              </p>
+            </div>
+
+            {viewCourse.has_group && <span className="crs-has-group crs-modal-pill">Already has a group</span>}
+
+            <div className="crs-modal-actions">
+              <button type="button" className="btn" onClick={() => setViewCourse(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create-group pop-up: clicking the dark background or Cancel closes it */}
       {createFor && (

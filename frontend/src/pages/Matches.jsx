@@ -57,7 +57,7 @@ export default function Matches() {
     setLoading(true)
     setError('') // clear any old error before trying again
     setMatches([])
-    apiFetch(`/courses/${courseId}/match-users`, { auth: true })
+    apiFetch(`/courses/${courseId}/match-users/secondary`, { auth: true })
       .then((data) => { if (!cancelled) setMatches(data) })
       .catch((err) => { if (!cancelled) setError(err.message) })
       .finally(() => { if (!cancelled) setLoading(false) })

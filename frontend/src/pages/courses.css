@@ -23,11 +23,40 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
+/* Slightly darker on hover to show the card is clickable */
+.crs-row:hover { background: var(--bg); }
+/* The matched groups inside the card aren't part of the click target */
+.crs-groups { cursor: default; }
 .crs-main { display: flex; align-items: center; gap: 16px; }
 .crs-info { flex: 1; min-width: 0; }
 .crs-info h2 { font-size: 16px; font-weight: 700; }
 .crs-desc { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+/* Clickable course name: opens the details pop-up */
+.crs-name {
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.crs-name h2 { overflow-wrap: anywhere; }
+.crs-row:hover .crs-name h2 { color: var(--primary); }
+
+/* Course description inside the details pop-up */
+.crs-course-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.crs-modal-pill { justify-self: start; height: 30px; }
 
 /*  Actions  */
 .crs-actions { flex: none; display: flex; align-items: center; gap: 10px; }

@@ -25,7 +25,7 @@ const PLACES = ['Library', 'Online']
 function summarize(saved) {
   return {
     campus: saved.campus ?? '',
-    courses: saved.courses?.join (' - ') ?? '',
+    courses: saved.courses?.map((c) => (typeof c === 'string' ? c : c.name)).join(' - ') ?? '',
     style: saved.style?.join(' - ') ?? '',
   }
 }
@@ -102,7 +102,10 @@ export default function Availability() {
         auth: true,
         body: {
           ...saved, // campus, year, major, courses, goals, style
-          courses: saved.courses.map((name) => ({ name, description: '' })),
+          // courses are { name, description }; older drafts stored plain name strings
+          courses: saved.courses.map((c) =>
+            typeof c === 'string' ? { name: c, description: '' } : { name: c.name, description: c.description ?? '' }
+          ),
           availability: blocks,
           session_length: length,
           group_size: groupSize,

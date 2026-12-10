@@ -14,12 +14,14 @@ export default function MyCourses() {
   // ----- State -----
   // courses: the user's courses from /profile/courses ({ id, name, description, has_group })
   // loading: true until the first load finishes
-  // text: what's typed in the add box
+  // text: the course name typed in the add box
+  // desc: the optional description typed under it
   // error: message shown under the form
   // busy: true while an add or remove request is running
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
+  const [desc, setDesc] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -45,8 +47,9 @@ export default function MyCourses() {
     setBusy(true)
     setError('')
     try {
-      await apiFetch('/courses', { method: 'POST', auth: true, body: { name, description: '' } })
+      await apiFetch('/courses', { method: 'POST', auth: true, body: { name, description: desc.trim() } })
       setText('')
+      setDesc('')
       await loadList() // fetch the list again so it shows what the backend really has
     } catch (err) {
       setError(err.message)
@@ -78,15 +81,26 @@ export default function MyCourses() {
       <h2>My courses</h2>
       <p className="mc-note">You can add and remove courses</p>
 
-      {/* ----- Add form ----- */}
+      {/* ----- Add form: name and optional description stacked, Add button on the right ----- */}
       <form className="mc-form" onSubmit={addCourse}>
-        <input
-          className="input"
-          placeholder="e.g. CSCI 340"
-          maxLength={60}
-          value={text}
-          onChange={(e) => { setText(e.target.value); setError('') }}
-        />
+        <div className="mc-inputs">
+          <input
+            className="input"
+            placeholder="e.g. CSCI 340"
+            aria-label="Course name"
+            maxLength={30}
+            value={text}
+            onChange={(e) => { setText(e.target.value); setError('') }}
+          />
+          <input
+            className="input"
+            placeholder="Description (optional), e.g. Operating systems"
+            aria-label="Course description"
+            maxLength={200}
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+          />
+        </div>
         <button className="mc-add" disabled={busy}>{busy ? 'Working...' : 'Add'}</button>
       </form>
       {error && <p className="mc-error">{error}</p>}
@@ -98,7 +112,10 @@ export default function MyCourses() {
         <ul className="mc-list">
           {courses.map((c) => (
             <li key={c.id}>
-              <span>{c.name}</span>
+              <span className="mc-course">
+                {c.name}
+                {c.description && <small>{c.description}</small>}
+              </span>
               <button type="button" disabled={busy} onClick={() => removeCourse(c)} aria-label={`Remove ${c.name}`}>×</button>
             </li>
           ))}

@@ -15,6 +15,11 @@ const GOAL_OPTIONS = [
   "Learn new material",
 ];
 const STYLE_OPTIONS = ["Quiet", "Focused", "Collaborative", "Discussion-heavy", "Relaxed"];
+const DESC_MAX = 200; // keeps descriptions short; the backend has no limit
+
+// Courses are stored as { name, description }. Older drafts saved plain name strings,
+// so those are turned into objects with an empty description
+const toCourse = (c) => (typeof c === "string" ? { name: c, description: "" } : c);
 
 // Heading and subtitle for each step of the questionnaire
 const COPY = 
@@ -37,8 +42,10 @@ export default function Onboarding() {
   const [campus, setCampus] = useState(draft.campus ?? "");
   const [year, setYear] = useState(draft.year ?? "");
   const [major, setMajor] = useState(draft.major ??"");
-  const [courses, setCourses] = useState(draft.courses ?? []);
+  // courses: [{ name, description }]; courseInput / descInput: what's typed in the two boxes
+  const [courses, setCourses] = useState(() => (draft.courses ?? []).map(toCourse));
   const [courseInput, setCourseInput] = useState("");
+  const [descInput, setDescInput] = useState("");
   const [goals, setGoals] = useState(draft.goals ?? []);
   const [style, setStyle] = useState(draft.style ?? []);
 
@@ -48,14 +55,17 @@ export default function Onboarding() {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
 
-  // Adds the typed course (like "CSCI 135") to the list, skipping blanks and duplicates
+  // Adds the typed course (like "CSCI 135") and its optional description to the list,
+  // skipping blank and duplicate names
   const addCourse = () => {
-    const value = courseInput.trim().toUpperCase().slice(0, 30);
-    if (value && !courses.includes(value)) setCourses([...courses, value]);
+    const name = courseInput.trim().toUpperCase().slice(0, 30);
+    const description = descInput.trim().slice(0, DESC_MAX);
+    if (name && !courses.some((c) => c.name === name)) setCourses([...courses, { name, description }]);
     setCourseInput("");
+    setDescInput("");
   };
 
-  // Pressing Enter in the course box adds the course instead of submitting
+  // Pressing Enter in either course box adds the course instead of submitting
   const handleCourseKey = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -92,7 +102,7 @@ export default function Onboarding() {
   const steps = [
     { title: "Account", detail: "Created" },
     { title: "Campus", detail: campus || "Where you study" },
-    { title: "Courses", detail: courses.length ? courses.join(" - ") : "Your classes" },
+    { title: "Courses", detail: courses.length ? courses.map((c) => c.name).join(" - ") : "Your classes" },
     {
       title: "Goals & style",
       detail: goals.length || style.length ? [...style].join(" - ") || "Your goals" : "How you like to study",
@@ -185,15 +195,29 @@ export default function Onboarding() {
               <>
                 <div className="q-field">
                   <label htmlFor="course">Add a course</label>
+                  <input
+                    id="course"
+                    className="input"
+                    placeholder="e.g. CSCI 135"
+                    value={courseInput}
+                    onChange={(e) => setCourseInput(e.target.value)}
+                    onKeyDown={handleCourseKey}
+                    maxLength={30}
+                  />
+                </div>
+
+                {/* Optional description, used to find classmates in similar courses */}
+                <div className="q-field">
+                  <label htmlFor="course-desc">Description (optional)</label>
                   <div className="q-add-row">
                     <input
-                      id="course"
+                      id="course-desc"
                       className="input"
-                      placeholder="e.g. CSCI 135"
-                      value={courseInput}
-                      onChange={(e) => setCourseInput(e.target.value)}
+                      placeholder="e.g. Intro to C++ programming"
+                      value={descInput}
+                      onChange={(e) => setDescInput(e.target.value)}
                       onKeyDown={handleCourseKey}
-                      maxLength={30}
+                      maxLength={DESC_MAX}
                     />
                     <button type="button" className="btn" onClick={addCourse}>Add</button>
                   </div>
@@ -203,13 +227,14 @@ export default function Onboarding() {
                 <div className="q-chips">
                   {courses.map((c) => (
                     <button
-                      key={c}
+                      key={c.name}
                       type="button"
-                      className="q-chip on"
-                      aria-label={`Remove ${c}`}
-                      onClick={() => setCourses(courses.filter((x) => x !== c))}
+                      className="q-chip on q-course"
+                      aria-label={`Remove ${c.name}`}
+                      onClick={() => setCourses(courses.filter((x) => x.name !== c.name))}
                     >
-                      {c} ×
+                      <span>{c.name} ×</span>
+                      {c.description && <small>{c.description}</small>}
                     </button>
                   ))}
                   {courses.length === 0 && <p className="q-hint">No courses added yet.</p>}
