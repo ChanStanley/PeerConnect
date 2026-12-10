@@ -48,3 +48,18 @@
 @media (max-width: 520px) {
   .pf-stats { grid-template-columns: 1fr; }
 }
+
+/*  Edit account button  */
+.pf-edit {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pf-edit:hover { border-color: var(--primary); color: var(--primary); }

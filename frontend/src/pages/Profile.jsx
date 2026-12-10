@@ -1,6 +1,6 @@
 //  Imports 
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import { apiFetch } from '../api/client.js'
 import { dayLabel, formatTime, getUpcoming, loadEvents } from '../utils/calendarEvents.js'
@@ -99,31 +99,12 @@ export default function Profile()
         {/* ----- Right: suggested next + account ----- */}
         <aside className="pf-side">
           <section className="pf-card">
-            <h2>Suggested next</h2>
-            {suggested ? (
-              <>
-                {/* Note: the API's `username` is the person; `name` is the course */}
-                <p className="pf-strong">Meet {suggested.username} for {suggested.name}</p>
-                <p className="pf-muted">
-                  {suggested.preferred_match ? 'Preferred match' : suggested.possible_match ? 'Possible match' : 'Study partner'}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-primary pf-view"
-                  onClick={() => navigate(`/matches/${suggested.user_id}`, { state: { match: suggested } })}
-                >
-                  View match
-                </button>
-              </>
-            ) : (
-              <p className="pf-empty">No matches yet. Check back soon.</p>
-            )}
-          </section>
-
-          <section className="pf-card">
             <h2>Your account</h2>
             <p className="pf-strong">{user.full_name}</p>
             <p className="pf-muted">{user.email}</p>
+            
+            {/* Takes the user to the account settings page */}
+            <Link to="/settings" className="pf-edit">Edit account</Link>
           </section>
         </aside>
       </div>
