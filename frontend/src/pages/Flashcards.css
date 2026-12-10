@@ -135,6 +135,18 @@
 .fc-feedback { margin-top: 18px; padding: 16px; background: var(--primary-soft); border-radius: 10px; }
 .fc-review { border-bottom: 1px solid var(--line); padding: 14px 0; font-size: 14px; }
 
+/* ----- Skip / give up reaction ----- */
+.fc-comic { margin-top: 18px; padding: 18px; text-align: center; background: #fff0d5; border: 2px dashed #c69b61; border-radius: 12px; }
+.fc-comic strong { display: block; font-size: 24px; color: #984e4e; }
+.fc-comic p { color: var(--muted); }
+.fc-comic-face { transform-origin: center; animation: fcSob .35s ease-in-out infinite alternate; }
+.fc-comic-tear { animation: fcTears .6s linear infinite; }
+@keyframes fcSob { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes fcTears { from { transform: translateY(-5px); opacity: 1; } to { transform: translateY(18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fc-comic-face, .fc-comic-tear { animation: none; }
+}
+
 /* ----- Responsive ----- */
 @media (max-width: 1100px) {
   .fc-grid { grid-template-columns: repeat(2, 1fr); }
