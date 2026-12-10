@@ -8,7 +8,7 @@ import Register from "./pages/Register.jsx";
 import Onboarding from "./pages/Onboarding.jsx";
 import Availability from "./pages/Availability.jsx";
 import Matches from "./pages/Matches.jsx";
-import Groups from "./pages/Groups.jsx";
+import StudyGroups from "./pages/StudyGroups.jsx";
 import Schedule from "./pages/Schedule.jsx";
 import Flashcards from "./pages/Flashcards.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -16,7 +16,6 @@ import Status from "./pages/Status.jsx";
 import MatchProfile from "./pages/MatchProfile.jsx";
 import Settings from "./pages/Settings.jsx";
 import Courses from "./pages/courses.jsx";
-import StudyGroups from "./pages/StudyGroups.jsx";
 
 function App() {
   return (
@@ -42,14 +41,14 @@ function App() {
         {/* Logged in AND onboarding is finished */}
         <Route element={<RequireOnboarding/>}>
           <Route path="/matches" element={<Matches />} />
+          <Route path="/study_groups" element={<StudyGroups />} />
           <Route path="/matches/:userId" element={<MatchProfile />} />
-          <Route path="/groups" element={<Groups />} />
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/flashcards" element={<Flashcards />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/courses" element={<Courses />} />
-          <Route path="/study_groups" element={<StudyGroups />} />
+          
         </Route>
       </Route>
 
