@@ -14,7 +14,10 @@ from app.models.user import User
 from app.models.study_group import StudyGroup, StudyGroupMember
  
 router = APIRouter(prefix="/courses")
- 
+
+EXACT_DISTANCE = 0.1 # essentially the same course
+RELATED_DISTANCE = 0.3 # same area, shown as "related"
+
 # IMPORTANT: when implementing these two, make sure current_user is Depends(get_onboarded_user)
 # make sure you also have the ownership check too (course.user_id has to be current_user.id) 
 # so someone else can't grab or modify someone else's courses
@@ -69,14 +72,13 @@ async def match_users(
     # if study_group is None:
     #     raise HTTPException(status_code=404, detail="Course does not exist")
 
+    distance = Course.embedding.cosine_distance(course.embedding)
     # find similar courses, eager load user.availability_blocks
     query = (
-        select(Course, User)
+        select(Course, User, distance.label("distance"))
         .options(selectinload(User.availability_blocks))
         .join(User, User.id == Course.user_id)
-        .where(Course.user_id != current_user.id)
-        .where(Course.searching == True)
-        .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
+        .where(Course.user_id != current_user.id, Course.searching == True, distance < RELATED_DISTANCE)
     )
 
     # only filter out group members when a group exists
@@ -86,50 +88,42 @@ async def match_users(
             StudyGroupMember.user_id == User.id
         ))
 
-    courses = (await db.execute(
-        query.order_by(Course.embedding.cosine_distance(course.embedding)).limit(50)
-    )).all()
-    # find similar courses, have it eager load course.user and user.availability_blocks
-    # courses = (await db.execute(select(Course, User)
-    #     .options(selectinload(User.availability_blocks))
-    #     .join(User, User.id == Course.user_id)
-    #     .where(Course.user_id != current_user.id)
-    #     .where(Course.searching == True)
-    #     .where(~exists().where(
-    #             StudyGroupMember.study_group_id == study_group.id,
-    #             StudyGroupMember.user_id == User.id
-    #     ))
-    #     .where(Course.embedding.cosine_distance(course.embedding) < 0.1)
-    #     .order_by(Course.embedding.cosine_distance(course.embedding))
-    #     .limit(50)
-    # )).all()
+    # closest courses first. a person can have several courses in range, so below we keep only their closest
+    rows = (await db.execute(query.order_by(distance).limit(200))).all()
 
     # get when user is available
     block_hash = await courseRepo.get_availability(current_user.id)
 
+    seen: set[int] = set()
     # create CourseUserMatchOut for each matching course found
     response = []
-    for course, user in courses:
-        isPreferred = False
-        isPossible = False
+    for other_course, user, dist in rows:
+        if user.id in seen:
+            continue
+        seen.add(user.id)
 
+        isPreferred = isPossible = False
         # check if there is overlapping times in preferred or possible
         for other in user.availability_blocks:
-             if (block_hash.get(other.day)):
-                if ((block_hash[other.day].preferred & other.preferred) > 0):
-                    isPreferred = True
-                if ((block_hash[other.day].possible & other.possible) > 0):
-                    isPossible = True
+            mine = block_hash.get(other.day)
+            if mine:
+                isPreferred = isPreferred or (mine.preferred & other.preferred) > 0
+                isPossible = isPossible or (mine.possible & other.possible) > 0
 
         response.append(CourseUserMatchOut(
-            name=course.name,
-            description=course.description,
+            name=other_course.name,
+            description=other_course.description,
             username=user.full_name,
-            user_id=course.user_id,
+            user_id=user.id,
             preferred_match=isPreferred,
-            possible_match=isPossible
+            possible_match=isPossible,
+            exact=dist < EXACT_DISTANCE,
         ))
+        if len(response) == 50:
+            break
 
+    # same course first, then better schedule overlap. the sort is stable so ties stay in closness order
+    response.sort(key=lambda m: (not m.exact, not m.preferred_match, not m.possible_match))
     return response
 
 
@@ -161,7 +155,7 @@ async def match_users(
                 StudyGroupMember.study_group_id == study_group.id,
                 StudyGroupMember.user_id == User.id
         ))
-        .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
+        .where(Course.embedding.cosine_distance(course.embedding) < RELATED_DISTANCE)
         .order_by(Course.embedding.cosine_distance(course.embedding))
         .limit(50)
     )).all()
@@ -217,7 +211,7 @@ async def match_groups(
                 StudyGroupMember.study_group_id == StudyGroup.id,
                 StudyGroupMember.user_id == current_user.id
             ))
-            .where(Course.embedding.cosine_distance(course.embedding) < 0.3)
+            .where(Course.embedding.cosine_distance(course.embedding) < RELATED_DISTANCE)
             .order_by(Course.embedding.cosine_distance(course.embedding))
             .limit(50)
     )).all()

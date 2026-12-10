@@ -11,6 +11,7 @@ class CourseUserMatchOut(BaseModel):
     user_id: int
     preferred_match: bool
     possible_match: bool
+    exact: bool
 
 
 class CourseGroupMatchOut(BaseModel):

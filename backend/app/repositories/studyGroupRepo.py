@@ -70,7 +70,7 @@ async def list_pending_requests(db: AsyncSession, *conditions):
     )).all()
 
 
-MAX_TRANSFER_DISTANCE = 0.1 # same strictness as matching
+MAX_TRANSFER_DISTANCE = 0.3 # same strictness as matching
 
 
 async def successor_course(db: AsyncSession, group: StudyGroup, user_id: int) -> Course | None:

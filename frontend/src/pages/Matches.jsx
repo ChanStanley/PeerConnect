@@ -141,7 +141,7 @@ export default function Matches() {
 
               {/* Shared course */}
               <div className="match-section">
-                <span className="match-label">Shared course</span>
+                <span className="match-label">{match.exact ? 'Shared course' : 'Related course'}</span>
                 <div className="match-chips">
                   <span className="match-chip">{match.name}</span>
                 </div>
