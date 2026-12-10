@@ -9,11 +9,9 @@ import './Matches.css'
 // Avatar colors, picked by user_id so each person keeps the same color
 const AVATAR_COLORS = ['#3f6b4a', '#8a5a3c', '#b5703f', '#6b7f5a', '#a0524a', '#5e6b73']
 
-// TODO: replace with the user's real course id (needs a "my courses" endpoint)
-const COURSE_ID = 5
 
 //  Helpers 
-// Turns "Amaya Mangual" into "AM" for the avatar circle
+// Turns full name into initials for the avatar circle
 const initials = (name = '') =>
   name.split(' ').filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase()
 
@@ -31,16 +29,39 @@ export default function Matches() {
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  // const [saved, setSaved] = useState([])
+  //courses: the users courses from /profile/courses
+  //courseIdL the course whose matches are showing (null until courses load)
+  const [courses, setCourses] = useState([])
+  const [courseId, setCourseId] = useState(null)
+  
+
+  //first loads user's courses, then loads matches for the first course
+  useEffect(() => {
+    apiFetch('/profile/courses', { auth: true })
+      .then((data) => {
+        setCourses(data)
+        if(data.length > 0) setCourseId(data[0].id)
+        else setLoading(false) // no courses, so nothing to load
+      })
+      .catch((err) => {
+        setError(err.message)
+        setLoading(false)
+      })
+  }, [])
 
   //  Load matches 
+  //runs again every time the user picks a different course
   useEffect(() => {
+    if(courseId === null) return
+    let cancelled = false //ignores a slow response if the course changed again
+    setLoading(true)
     setError('') // clear any old error before trying again
-    apiFetch(`/courses/${COURSE_ID}/match-users`, { auth: true })
-      .then((data) => setMatches(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
-  }, [])
+    setMatches([])
+    apiFetch(`/courses/${courseId}/match-users`, { auth: true })
+      .then((data) => { if (!cancelled) setMatches(data) })
+      .catch((err) => { if (!cancelled) setError(err.message) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+  }, [courseId])
 
   //  Handlers 
   // Adds or removes a person from the saved list
@@ -57,11 +78,34 @@ export default function Matches() {
   //  Page layout 
   return (
     <Layout title="Your best study matches" description="Classmates who share your courses, goals, and availability.">
+
+      {/* Course picker (only when the user has more than one course) */}
+      {courses.length > 1 && (
+        <div className = "match-course">
+          <label htmlFor = "match-course">Course</label>
+          <select
+            id = "match-course"
+            className = "input"
+            value = {courseId ?? ''}
+            onChange = {(e) => setCourseId(Number(e.target.value))}
+          >
+            {courses.map((c) => (
+              <option key = {c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* No courses at all */}
+      {!loading && !error && courses.length === 0 && (
+        <p className = "match-status">Add your courses from your profile to see matches.</p>
+      )}
+
       {/* Status messages */}
-      {loading && <p className="match-status">Finding your matches...</p>}
-      {error && <p className="match-status error" role="alert">{error}</p>}
-      {!loading && !error && matches.length === 0 && (
-        <p className="match-status">No matches yet. Check back soon.</p>
+      {loading && <p className = "match-status">Finding your matches...</p>}
+      {error && <p className = "match-status error" role = "alert">{error}</p>}
+      {!loading && !error && matches.length > 0 && matches.length === 0 && (
+        <p className = "match-status">No matches yet. Check back soon.</p>
       )}
 
       {/* Count above the grid */}

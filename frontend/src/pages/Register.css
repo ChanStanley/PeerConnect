@@ -25,3 +25,8 @@
 
 /* ===== Footer link (Already have an account?) ===== */
 .reg-foot { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+/* ===== Live "passwords match" message ===== */
+.reg-match { margin: 0; font-size: 12px; }
+.reg-match.ok { color: var(--primary); }   /* green when they match */
+.reg-match.bad { color: #b42318; }         /* red while they don't */

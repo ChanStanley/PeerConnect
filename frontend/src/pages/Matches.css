@@ -82,3 +82,8 @@
   border: 1px solid var(--primary-line);
   color: var(--primary);
 }
+
+/*  Course picker  */
+.match-course { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.match-course label { font-size: 12px; font-weight: 600; }
+.match-course select { width: auto; min-width: 220px; height: 36px; font-size: 13px; }
