@@ -20,7 +20,7 @@ async def create_message(
     user_id: int,
     content: str
 ) -> StudyGroupMessage:
-    msg = StudyGroupMessage(study_group_id=group_id, user_id=user_id, message=content)
+    msg = StudyGroupMessage(study_group_id=group_id, user_id=user_id, content=content)
     db.add(msg)
     await db.commit()
     await db.refresh(msg)

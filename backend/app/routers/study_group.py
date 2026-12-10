@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,8 +24,10 @@ from app.schemas.study_group import (
     GroupRequestOut,
     GroupRequestStatusOut,
     GroupRequestsOut,
-    GroupMemberOut
+    GroupMemberOut,
+    TransferIn
 )
+from app.services.chat.manager import manager
 
 router = APIRouter(prefix="/study_groups")
 
@@ -202,6 +204,25 @@ async def respond_group_request(
         status=req.status,
     )
 
+@router.post("/{id}/leave", status_code=status.HTTP_204_NO_CONTENT)
+async def leave_study_group(
+    id: int,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db),
+):
+    group = await studyGroupRepo.get(db, id)
+    if group is None or not await studyGroupRepo.is_member(db, group.id, current_user.id):
+        raise HTTPException(status_code=404, detail="Study group does not exist")
+    if await studyGroupRepo.owner_id(db, group) == current_user.id:
+        raise HTTPException(
+            status_code=409,
+            detail="Owners can't leave their own group. Transfer ownership or delete the group first",
+        )
+
+    await studyGroupRepo.remove_member(db, group.id, current_user.id)
+    await db.commit()
+    await manager.disconnect_user(current_user.id, "You left this group", group_id=group.id)
+
 @router.get("/{id}/members", response_model=list[GroupMemberOut])
 async def list_members(
     id: int,
@@ -219,4 +240,56 @@ async def list_members(
         .where(StudyGroupMember.study_group_id == group.id)
         .order_by(StudyGroupMember.id)
     )).all()
-    return [GroupMemberOut(id=r.id, full_name=r.full_name, is_owner=r.id == owner) for r in rows]
+
+    # only the owner needs to know who could take over
+    eligible: set[int] = set()
+    if current_user.id == owner:
+        eligible = await studyGroupRepo.eligible_successors(db, group, [r.id for r in rows if r.id != owner])
+
+    return [GroupMemberOut(id=r.id, full_name=r.full_name, is_owner=r.id == owner, can_take_over=r.id in eligible) for r in rows]
+
+@router.post("/{id}/transfer", response_model=StudyGroupOut)
+async def transfer_ownership(
+    id: int,
+    data: TransferIn,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db),
+):
+    group = await studyGroupRepo.get(db, id)
+    if group is None or await studyGroupRepo.owner_id(db, group) != current_user.id:
+        raise HTTPException(status_code=404, detail="Study group does not exist")
+    if data.user_id == current_user.id:
+        raise HTTPException(status_code=422, detail="You already own this group")
+    if not await studyGroupRepo.is_member(db, group.id, data.user_id):
+        raise HTTPException(status_code=409, detail="Ownership can only be passed to a member of the group")
+
+    # we have a linked list situation here since group ownership is derived from course, 
+    # so we need to point the group to the new successor
+    new_course = await studyGroupRepo.successor_course(db, group, data.user_id)
+    if new_course is None:
+        raise HTTPException(
+            status_code=409,
+            detail="That member has no free course that matches this group, so they can't take it over",
+        )
+
+    group.course_id = new_course.id # the group's owner is whoever owns its course
+    await _commit_or_409(db, "The group changed while you were transferring it. Please try again")
+    return StudyGroupOut(id=group.id, name=group.name, course_id=group.course_id, open=group.open)
+
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_study_group(
+    id: int,
+    current_user: User = Depends(get_onboarded_user),
+    db: AsyncSession = Depends(get_db),
+):
+    group = await studyGroupRepo.get(db, id)
+    if group is None or await studyGroupRepo.owner_id(db, group) != current_user.id:
+        raise HTTPException(status_code=404, detail="Study group does not exist")
+
+    group_id = group.id
+    # plain SQL delete lets the database cascade to members, requests, messages, sessions and the
+    # groups availability. deleting through the ORM would try to NULL the availability rows first
+    await db.execute(delete(StudyGroup).where(StudyGroup.id == group_id))
+    await db.commit()
+    await manager.close_group(group_id) # members with chat open get disconnected

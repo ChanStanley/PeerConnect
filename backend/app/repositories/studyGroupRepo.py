@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, exists, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.course import Course
@@ -34,6 +34,13 @@ async def add_member(db: AsyncSession, group_id: int, user_id: int) -> None:
     if not await is_member(db, group_id, user_id):
         db.add(StudyGroupMember(study_group_id=group_id, user_id=user_id))
 
+async def remove_member(db: AsyncSession, group_id: int, user_id: int) -> None:
+    await db.execute(
+        delete(StudyGroupMember).where(
+            StudyGroupMember.study_group_id == group_id,
+            StudyGroupMember.user_id == user_id,
+        )
+    )
 
 async def get_request(
     db: AsyncSession,
@@ -61,3 +68,37 @@ async def list_pending_requests(db: AsyncSession, *conditions):
             .where(StudyGroupRequest.status == RequestStatus.PENDING, *conditions)
             .order_by(StudyGroupRequest.id)
     )).all()
+
+
+MAX_TRANSFER_DISTANCE = 0.1 # same strictness as matching
+
+
+async def successor_course(db: AsyncSession, group: StudyGroup, user_id: int) -> Course | None:
+    """a free course of this user that is similar enough to take over as the group's anchor"""
+    current = await db.get(Course, group.course_id)
+    distance = Course.embedding.cosine_distance(current.embedding)
+    return (await db.execute(
+        select(Course)
+        .where(
+            Course.user_id == user_id,
+            ~exists().where(StudyGroup.course_id == Course.id),
+            distance < MAX_TRANSFER_DISTANCE,
+        )
+        .order_by(distance)
+        .limit(1)
+    )).scalars().first()
+
+
+async def eligible_successors(db: AsyncSession, group: StudyGroup, user_ids: list[int]) -> set[int]:
+    """which of these users have a course that could take over the group"""
+    current = await db.get(Course, group.course_id)
+    distance = Course.embedding.cosine_distance(current.embedding)
+    return set((await db.scalars(
+        select(Course.user_id)
+        .where(
+            Course.user_id.in_(user_ids),
+            ~exists().where(StudyGroup.course_id == Course.id),
+            distance < MAX_TRANSFER_DISTANCE,
+        )
+        .distinct()
+    )).all())

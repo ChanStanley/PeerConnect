@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+export const WS_URL = API_URL.replace(/^http/, "ws");
 const TOKEN_KEY = "peerconnect_token";
 
 export function saveToken(token, remember){

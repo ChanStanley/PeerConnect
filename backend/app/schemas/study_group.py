@@ -90,3 +90,7 @@ class GroupMemberOut(BaseModel):
     id: int
     full_name: str
     is_owner: bool
+    can_take_over: bool = False # only filled in for the owner
+
+class TransferIn(BaseModel):
+    user_id: int
