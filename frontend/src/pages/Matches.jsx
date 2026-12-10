@@ -77,7 +77,7 @@ export default function Matches() {
 
   //  Page layout 
   return (
-    <Layout title="Your best study matches" description="Classmates who share your courses, goals, and availability.">
+    <Layout title="Your best study matches" description="Select a course to see your matches">
 
       {/* Course picker (only when the user has more than one course) */}
       {courses.length > 1 && (

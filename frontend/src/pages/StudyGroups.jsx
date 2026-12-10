@@ -266,7 +266,7 @@ export default function StudyGroups() {
 
   //  Page layout
   return (
-    <Layout title="My study groups" description="The groups you're in and the requests you've sent or received.">
+    <Layout title="My study groups" >
       <div className="sg-layout">
         {/* Middle: group details, requests, or a hint */}
         

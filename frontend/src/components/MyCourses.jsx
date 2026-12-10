@@ -76,7 +76,7 @@ export default function MyCourses() {
   return (
     <section className="mc">
       <h2>My courses</h2>
-      <p className="mc-note">The classes you're taking this semester.</p>
+      <p className="mc-note">You can add and remove courses</p>
 
       {/* ----- Add form ----- */}
       <form className="mc-form" onSubmit={addCourse}>
