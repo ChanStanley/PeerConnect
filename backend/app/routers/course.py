@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.dependencies import get_current_user, get_onboarded_user
 from app.repositories.courseRepo import CourseRepository
-from app.schemas.course import CourseIn, CourseGroupMatchOut, CourseUserMatchOut
+from app.schemas.course import CourseIn, CourseGroupMatchOut, CourseUserMatchOut, CourseUserMatchOutSecondary
 from app.models.course import Course
 from app.models.availability_block import AvailabilityBlock
 from app.models.user import User
@@ -54,7 +54,7 @@ async def delete_course(
     return {"id": id}
  
  
-@router.get("/{id}/match-users/secondary", response_model=list[CourseUserMatchOut])
+@router.get("/{id}/match-users/secondary", response_model=list[CourseUserMatchOutSecondary])
 async def match_users(
     id: int,
     current_user: User = Depends(get_onboarded_user),
@@ -110,7 +110,7 @@ async def match_users(
                 isPreferred = isPreferred or (mine.preferred & other.preferred) > 0
                 isPossible = isPossible or (mine.possible & other.possible) > 0
 
-        response.append(CourseUserMatchOut(
+        response.append(CourseUserMatchOutSecondary(
             name=other_course.name,
             description=other_course.description,
             username=user.full_name,

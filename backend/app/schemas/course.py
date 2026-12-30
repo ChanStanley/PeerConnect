@@ -4,7 +4,7 @@ class CourseIn(BaseModel):
     name: str = Field(min_length=1, max_length=30)
     description: str = ""
 
-class CourseUserMatchOut(BaseModel):
+class CourseUserMatchOutSecondary(BaseModel):
     name: str = Field(min_length=1, max_length=30)
     description: str
     username: str
@@ -12,6 +12,14 @@ class CourseUserMatchOut(BaseModel):
     preferred_match: bool
     possible_match: bool
     exact: bool
+
+class CourseUserMatchOut(BaseModel):
+    name: str = Field(min_length=1, max_length=30)
+    description: str
+    username: str
+    user_id: int
+    preferred_match: bool
+    possible_match: bool
 
 
 class CourseGroupMatchOut(BaseModel):
